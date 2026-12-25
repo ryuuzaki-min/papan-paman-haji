@@ -77,7 +77,7 @@ func menu() -> void:
 	Suara.lagu("musik_menu")
 	var k := _ganti("Menu")
 	_judul(k, "PAPAN\nPAMAN HAJI", 176, Gaya.EMAS)
-	k.add_child(Gaya.label("Edisi Jakarta", 46, Gaya.KRIM, Gaya.judul(), true))
+	k.add_child(Gaya.label("Edisi Jakarta & Bandung", 46, Gaya.KRIM, Gaya.judul(), true))
 	var f := Gaya.foto("paman_senyum", Vector2(0, 500))
 	f.size_flags_vertical = SIZE_EXPAND_FILL
 	k.add_child(f)
@@ -147,8 +147,9 @@ func persiapan() -> void:
 	isi.size_flags_horizontal = SIZE_EXPAND_FILL
 	isi.add_theme_constant_override("separation", 26)
 	g.add_child(isi)
-	pilihan["peta"] = "jakarta"
-	_pilih(isi, "Papan (kota lain menyusul)", [["Jakarta", "jakarta"], ["Bandung", "b", 1], ["Banjarbaru", "bb", 1], ["Solo", "s", 1]], "peta")
+	if not pilihan.get("peta", "") in ["jakarta", "bandung"]: pilihan["peta"] = "jakarta"
+	var umr: float = Mesin.baca_json("res://data/peta/%s.json" % pilihan.peta).umr
+	_pilih(isi, "Papan (kota lain menyusul)", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjarbaru", "bb", 1], ["Solo", "s", 1]], "peta")
 	_pilih(isi, "Jumlah pemain", range(2, 7).map(func(x): return [str(x), x]), "jumlah")
 	_pilih(isi, "Pemain manusia (sisanya bot)", range(1, pilihan.jumlah + 1).map(func(x): return [str(x), x]), "manusia")
 	for i in pilihan.manusia:
@@ -167,7 +168,7 @@ func persiapan() -> void:
 			pilihan.nama[i] = t
 			_simpan())
 		isi.add_child(Gaya.deret([Gaya.foto("pion_%d" % i, Vector2(80, 80)), e]))
-	_pilih(isi, "Modal awal dan gaji", [["UMR Rp6,1 jt", 0], ["Rp10 juta", 10000000]], "modal")
+	_pilih(isi, "Modal awal dan gaji", [["UMR " + Gaya.jt(int(umr)), 0], ["Rp10 juta", 10000000]], "modal")
 	_pilih(isi, "Kesulitan kartu", [["Santai", "santai"], ["Normal", "normal"], ["Kejam", "kejam"]], "tingkat")
 	_pilih(isi, "Waktu bermain", [["30 mnt", 30], ["60 mnt", 60], ["90 mnt", 90], ["Gabut (bebas)", 0]], "menit")
 	var a := Gaya.tombol("Kembali", Gaya.KRIM, 42, 120)
@@ -186,7 +187,7 @@ func mulai_baru() -> void:
 		var n: String = pilihan.nama[i].strip_edges() if manusia else bot[i]
 		pm.append({"nama": n if n != "" else "Pemain %d" % (i + 1), "bot": not manusia, "pion": i})
 	var m := Mesin.new()
-	m.mulai({"peta": "jakarta", "pemain": pm, "modal": pilihan.modal, "tingkat": pilihan.tingkat, "menit": pilihan.menit})
+	m.mulai({"peta": pilihan.peta, "pemain": pm, "modal": pilihan.modal, "tingkat": pilihan.tingkat, "menit": pilihan.menit})
 	_mainkan(m)
 
 func _mainkan(m: Mesin) -> void:

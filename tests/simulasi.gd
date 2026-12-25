@@ -9,6 +9,7 @@ func _init() -> void:
 	var np := int(a[2]) if a.size() > 2 else 4
 	var batas := int(a[3]) if a.size() > 3 else 400
 	var modal := int(a[4]) if a.size() > 4 else 10000000
+	var peta: String = a[5] if a.size() > 5 else "jakarta"
 	var giliran := []
 	var tamat := 0
 	var gaya := [0, 0, 0]
@@ -24,7 +25,7 @@ func _init() -> void:
 		var pm := []
 		for i in np:
 			pm.append({"nama": "Bot%d" % i, "bot": true})
-		m.mulai({"pemain": pm, "modal": modal, "tingkat": tingkat, "menit": 0, "benih": g + 1})
+		m.mulai({"peta": peta, "pemain": pm, "modal": modal, "tingkat": tingkat, "menit": 0, "benih": g + 1})
 		var langkah := 0
 		var pert := -1
 		while not m.s.selesai:

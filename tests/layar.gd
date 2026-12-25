@@ -25,6 +25,7 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 	u.pilihan.manusia = nm
 	u.pilihan.menit = 0
 	u.pilihan.nama = ["Hernawan", "Bunda", "", "", "", ""]
+	if OS.get_cmdline_user_args().size() > 4: u.pilihan.peta = OS.get_cmdline_user_args()[4]
 	u.persiapan()
 	await create_timer(0.3).timeout
 	await potret("01_persiapan")
