@@ -1,0 +1,55 @@
+name: Bangun APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT: 4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Pasang Godot
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GODOT-stable
+          curl -sSfL -o /tmp/g.zip $B/Godot_v$GODOT-stable_linux.x86_64.zip
+          unzip -q /tmp/g.zip -d /tmp/g && sudo mv /tmp/g/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
+          curl -sSfL -o /tmp/t.tpz $B/Godot_v$GODOT-stable_export_templates.tpz
+          D=~/.local/share/godot/export_templates/$GODOT.stable; mkdir -p $D
+          unzip -qoj /tmp/t.tpz 'templates/android_*.apk' templates/version.txt -d $D && rm /tmp/t.tpz
+      - name: Siapkan kunci dan setelan
+        env:
+          KUNCI: ${{ secrets.KEYSTORE_BASE64 }}
+          SANDI: ${{ secrets.KEYSTORE_SANDI }}
+        run: |
+          if [ -n "$KUNCI" ]; then echo "$KUNCI" | base64 -d > /tmp/k.keystore
+          else
+            echo "::warning::Secret KEYSTORE_BASE64 belum ada. APK ini memakai kunci sementara, jadi tidak bisa menimpa versi yang sudah terpasang."
+            SANDI=sementara
+            keytool -genkeypair -keystore /tmp/k.keystore -storetype PKCS12 -alias paman -keyalg RSA -keysize 2048 -validity 10000 -storepass $SANDI -keypass $SANDI -dname "CN=Sementara"
+          fi
+          echo "::add-mask::$SANDI"
+          { echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/k.keystore"; echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=paman"; echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$SANDI"; } >> $GITHUB_ENV
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.5.tres
+      - name: Uji aturan
+        run: |
+          godot --headless --import || true
+          godot --headless -s tests/simulasi.gd -- 40 normal 4 | tee /tmp/s.txt && grep -q tamat /tmp/s.txt
+          godot --headless -s tests/acak.gd | tee /tmp/a.txt | cut -c1-200 && grep -q LULUS /tmp/a.txt
+      - name: Bangun
+        run: |
+          mkdir -p build && godot --headless --export-release Android build/papan-paman-haji.apk
+          test -s build/papan-paman-haji.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: papan-paman-haji, path: build/papan-paman-haji.apk }
+      - name: Rilis
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=v$(grep -oP 'config/version="\K[^"]+' project.godot)
+          gh release view $V >/dev/null 2>&1 && gh release upload $V build/papan-paman-haji.apk --clobber || gh release create $V build/papan-paman-haji.apk --title "Papan Paman Haji $V" --notes "Pasang papan-paman-haji.apk di HP Android."
