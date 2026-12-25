@@ -34,6 +34,9 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 	g.laju = 0.03
 	Engine.time_scale = 5.0
 	await create_timer(0.8).timeout
+	g.info_petak(38)
+	await potret("i_berkah")
+	g._tutup_info()
 	var mulai := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - mulai < detik * 1000:
 		await process_frame
@@ -44,6 +47,12 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 		var t: Dictionary = g.m.tunda()
 		if t.is_empty(): continue
 		if g.m.s.pemain[t.p].bot or not g.m.ev.is_empty() or g.dijawab.get_connections().is_empty():
+			continue
+		var paksa: String = "berkah" if not sudah.has("q_berkah") else ("roda" if not sudah.has("q_roda") else "")
+		if t.j == "akhir" and paksa != "": # pastikan kedua roda ikut teruji
+			g.m.s.tunda = [{"j": paksa, "p": t.p}]
+			g.m.s.antre.push_front({"l": "cek_ulang", "p": t.p})
+			g.dijawab.emit({"ulang": true})
 			continue
 		await potret("q_" + t.j)
 		if t.j == "lempar" and g.m.s.nomor > 60: await potret("papan_akhir")
@@ -65,9 +74,25 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 			g.aturan(null)
 			await potret("i_aturan")
 			g._tutup_info()
-		if t.j == "roda":
+		if t.j in ["roda", "berkah"]:
+			var baru := not sudah.has("hasil_" + t.j)
+			if baru:
+				g.laju = 0.6
+				Engine.time_scale = 1.0
 			for b in g._lapis.find_children("", "Button", true, false):
 				if not b.disabled: b.pressed.emit()
+			if baru: # potret saat roda baru berhenti
+				var tampil := false
+				while not tampil and is_instance_valid(g._lapis):
+					await process_frame
+					for l in g._lapis.find_children("", "Label", true, false) if g._lapis else []:
+						if "! " in l.text: tampil = true
+				await process_frame
+				await process_frame
+				sudah["hasil_" + t.j] = true
+				root.get_texture().get_image().save_png("%s/hasil_%s.png" % [folder, t.j])
+				g.laju = 0.03
+				Engine.time_scale = 5.0
 			await create_timer(0.8).timeout
 			continue
 		var tiru := Mesin.new()

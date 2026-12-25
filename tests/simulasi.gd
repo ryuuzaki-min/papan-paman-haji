@@ -17,6 +17,8 @@ func _init() -> void:
 	var arus := {}
 	var paket := 0
 	var pertama := []
+	var berkah := {}
+	var isi := []
 	for g in n:
 		var m := Mesin.new()
 		var pm := []
@@ -47,9 +49,14 @@ func _init() -> void:
 					var k: String = e.get("alasan", "Gaji")
 					if k.begins_with("Sewa"): k = "Sewa"
 					elif k.begins_with("Pajak properti"): k = "Pajak properti"
-					elif k.begins_with("Kurang") or k.begins_with("Lebih Bayar ") or k.begins_with("REST"): k = "Roda " + k.split(" ")[0]
+					elif k.begins_with("Kurang ") or k.begins_with("Lebih Bayar ") or k.begins_with("REST"): k = "Roda " + k.split(" ")[0]
 					elif not (k.begins_with("Gaji") or k.begins_with("PP") or k.begins_with("Cicil") or k == "Liburan"): k = "Kartu/lain " + e.e
 					arus[k] = arus.get(k, 0.0) + e.n / 1e6
+				if e.e == "berkah":
+					berkah[e.nama] = berkah.get(e.nama, 0) + 1
+					berkah[e.jenis + " jt"] = berkah.get(e.jenis + " jt", 0.0) + e.n / 1e6
+					if e.jenis == "ambil":
+						isi.append(e.n * 100.0 / e.x / 1e6)
 				if e.e == "bangkrut":
 					if pert < 0: pert = m.s.nomor
 					bangkrut_ke[e.ke >= 0] = bangkrut_ke.get(e.ke >= 0, 0) + 1
@@ -76,4 +83,8 @@ func _init() -> void:
 	var baris := ""
 	for k in ks: baris += "%s %.2f | " % [k, arus[k] / tot]
 	print("  arus per giliran (juta): ", baris)
+	isi.sort()
+	var kali := 0
+	for k in Mesin.BERKAH: if berkah.has(k[2]): kali += berkah[k[2]] if k == Mesin.BERKAH.filter(func(z): return z[2] == k[2])[0] else 0
+	print("  berkah per game %.1f, isi brankas saat ambil median %.1f jt p90 %.1f jt kosong %d dari %d: %s" % [float(kali) / n, isi[isi.size() / 2], isi[isi.size() * 9 / 10], isi.count(0.0), isi.size(), berkah])
 	quit()

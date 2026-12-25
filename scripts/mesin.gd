@@ -24,6 +24,17 @@ const RODA := [
 	["lebih", 5], ["kurang", 5], ["lebih", 10], ["kurang", 10], ["lebih", 5], ["kurang", 15],
 	["restitusi", 50], ["kurang", 5], ["lebih", 10], ["kurang", 10], ["lebih", 15], ["kurang", 15],
 ]
+## 12 juring roda Berkah Paman: [jenis, persen, nama, tulisan di roda].
+## "ambil" = persen dari isi brankas, "bayar" = persen dari gaji pemain saat itu (masuk brankas).
+const BERKAH := [
+	["ambil", 100, "Warisan Paman", "WARISAN"], ["bayar", 50, "Biaya Kampanye Paman", "KAMPANYE"],
+	["ambil", 25, "Proyek Paman", "PROYEK"], ["bayar", 100, "Ganti Rugi Horeg", "HOREG"],
+	["ambil", 50, "Pasar Rakyat Paman", "PASAR"], ["ambil", 10, "Hadiah THR Paman", "THR"],
+	["bayar", 150, "Ganti Kerugian Bantuan Paman", "BANTUAN"], ["ambil", 25, "Proyek Paman", "PROYEK"],
+	["bayar", 50, "Biaya Kampanye Paman", "KAMPANYE"], ["ambil", 50, "Pasar Rakyat Paman", "PASAR"],
+	["bayar", 100, "Ganti Rugi Horeg", "HOREG"], ["ambil", 10, "Hadiah THR Paman", "THR"],
+]
+const KE_BRANKAS := -2 # tujuan bayar: brankas Paman. -1 = bank
 const BOLEH_KELOLA := ["pinjaman", "lempar", "akhir", "krisis", "beli", "penjara", "phk", "tagihan"]
 const NAMA_TUMPUKAN := {"proyek": "Proyek Paman Haji", "brankas": "Brankas Paman Haji", "jalanan": "Nasib Jalanan"}
 
@@ -68,10 +79,10 @@ func mulai(k: Dictionary) -> void:
 	var modal: int = int(k.modal) if int(k.get("modal", 0)) > 0 else int(peta.umr)
 	var n: int = peta.petak.size()
 	s = {
-		"versi": 1, "peta": k.get("peta", "jakarta"), "tingkat": k.get("tingkat", "normal"),
+		"versi": 2, "peta": k.get("peta", "jakarta"), "tingkat": k.get("tingkat", "normal"),
 		"menit": int(k.get("menit", 60)), "waktu": 0.0, "gaji_awal": modal,
 		"pemain": [], "milik": [], "rumah": [], "gadai": [], "rumah_bank": 32, "hotel_bank": 12,
-		"giliran": 0, "nomor": 0, "kembar": 0, "lagi": false, "dadu": [1, 1], "brankas": 0,
+		"giliran": 0, "nomor": 0, "kembar": 0, "lagi": false, "dadu": [1, 1], "brankas": modal,
 		"tumpukan": {}, "antre": [], "tunda": [], "riwayat": [], "selesai": false, "peringkat": [],
 	}
 	for i in n:
@@ -194,8 +205,6 @@ func sewa(i: int, dadu := 7) -> int:
 			if q.j == "stasiun":
 				return int(peta.stasiun_sewa[n - 1])
 			return int(peta.utilitas_kali[n - 1]) * dadu
-		"istimewa":
-			return int(q.sewa)
 	return 0
 
 func boleh_bangun(p: int, i: int) -> bool:
@@ -244,6 +253,9 @@ func tarif_properti(n: int) -> float:
 
 func nama(p: int) -> String:
 	return s.pemain[p].nama if p >= 0 else "Bank"
+
+func nama_tujuan(ke: int) -> String:
+	return "Brankas Paman" if ke == KE_BRANKAS else nama(ke)
 
 # ------------------------------------------------------------------ alur
 
@@ -517,9 +529,9 @@ func _l_bayar(l: Dictionary) -> void:
 	tambah(l.p, -l.n)
 	if l.ke >= 0:
 		tambah(l.ke, l.n)
-	else:
+	elif l.ke == KE_BRANKAS:
 		s.brankas += l.n
-	catat("bayar", {"p": l.p, "ke": l.ke, "n": l.n, "alasan": l.alasan, "teks": "%s membayar %s ke %s: %s." % [nama(l.p), rp(l.n), nama(l.ke) if l.ke >= 0 else "Brankas", l.alasan]})
+	catat("bayar", {"p": l.p, "ke": l.ke, "n": l.n, "alasan": l.alasan, "teks": "%s membayar %s ke %s: %s." % [nama(l.p), rp(l.n), nama_tujuan(l.ke), l.alasan]})
 
 func _dapat(p: int, n: int, alasan: String) -> void:
 	tambah(p, n)
@@ -531,7 +543,7 @@ func _l_mendarat(l: Dictionary) -> void:
 	var q: Dictionary = peta.petak[i]
 	catat("mendarat", {"p": p, "i": i})
 	match q.j:
-		"tanah", "stasiun", "utilitas", "istimewa":
+		"tanah", "stasiun", "utilitas":
 			var m: int = s.milik[i]
 			if m == -1:
 				tanya({"j": "beli", "p": p, "i": i, "harga": q.harga})
@@ -555,6 +567,8 @@ func _l_mendarat(l: Dictionary) -> void:
 			_masuk_penjara(p)
 		"liburan":
 			tanya({"j": "liburan", "p": p})
+		"berkah":
+			tanya({"j": "berkah", "p": p})
 
 func _masuk_penjara(p: int) -> void:
 	for i in peta.petak.size():
@@ -741,7 +755,7 @@ func _j_penjara(t: Dictionary, a: Dictionary) -> String:
 				return "Uangmu belum cukup"
 			tutup()
 			q.penjara = 0
-			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}, {"l": "siap", "p": t.p}])
+			sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}, {"l": "siap", "p": t.p}])
 		"kartu":
 			if q.bebas.is_empty():
 				return "Tidak punya kartu bebas penjara"
@@ -762,7 +776,7 @@ func _j_penjara(t: Dictionary, a: Dictionary) -> String:
 			elif q.penjara >= 3:
 				q.penjara = 0
 				_langkah_jalan(t.p)
-				sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}])
+				sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}])
 			else:
 				q.penjara += 1
 				catat("gagal", {"p": t.p, "teks": "%s belum dapat dadu kembar." % nama(t.p)})
@@ -893,8 +907,29 @@ func _j_roda(t: Dictionary, _a: Dictionary) -> String:
 		"restitusi":
 			_dapat(t.p, n, "RESTITUSI %d%%" % r[1])
 		_:
-			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": n, "alasan": "Kurang Bayar %d%%" % r[1]}])
+			sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": n, "alasan": "Kurang Bayar %d%%" % r[1]}])
 	return ""
+
+func _j_berkah(t: Dictionary, _a: Dictionary) -> String:
+	tutup()
+	var k := rng.randi_range(0, BERKAH.size() - 1)
+	var r: Array = BERKAH[k]
+	var n := nilai_berkah(t.p, k)
+	catat("berkah", {"p": t.p, "k": k, "jenis": r[0], "x": r[1], "n": n, "nama": r[2]})
+	if r[0] == "bayar":
+		sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": n, "alasan": r[2]}])
+	elif n > 0:
+		s.brankas -= n
+		_dapat(t.p, n, r[2])
+	else:
+		catat("kosong", {"p": t.p, "teks": "%s dapat %s, tapi brankasnya kosong. Kena prank Paman!" % [nama(t.p), r[2]]})
+	return ""
+
+func nilai_berkah(p: int, k: int) -> int:
+	var r: Array = BERKAH[k]
+	if r[0] == "bayar":
+		return bulat(s.pemain[p].gaji * r[1] / 100.0)
+	return s.brankas if r[1] == 100 else mini(s.brankas, bulat(s.brankas * r[1] / 100.0))
 
 func _j_krisis(t: Dictionary, a: Dictionary) -> String:
 	if a.a == "bangkrut":
@@ -979,8 +1014,6 @@ func _bangkrut(p: int, ke: int) -> void:
 	var aset := milik_pemain(p)
 	if ke >= 0 and q.uang > 0:
 		tambah(ke, q.uang)
-	elif q.uang > 0:
-		s.brankas += q.uang
 	q.uang = 0
 	q.utang = {}
 	q.cicil = []

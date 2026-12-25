@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bh7q2xtlwrinv"
-path="res://.godot/imported/i_scbd.png-74497db633dd234dcd21bc459539853e.ctex"
+uid="uid://034ep3knx4sr"
+path="res://.godot/imported/i_berkah.png-ac6a6ce7c3fb7f7c8a442895b0247a89.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://aset/gambar/i_scbd.png"
-dest_files=["res://.godot/imported/i_scbd.png-74497db633dd234dcd21bc459539853e.ctex"]
+source_file="res://aset/gambar/i_berkah.png"
+dest_files=["res://.godot/imported/i_berkah.png-ac6a6ce7c3fb7f7c8a442895b0247a89.ctex"]
 
 [params]
 

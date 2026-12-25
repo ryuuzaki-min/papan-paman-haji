@@ -46,7 +46,7 @@ static func baca_simpanan() -> Mesin:
 	var f := FileAccess.open(SIMPANAN, FileAccess.READ)
 	if f == null: return null
 	var d = f.get_var()
-	if not d is Dictionary or d.get("versi", 0) != 1: return null
+	if not d is Dictionary or d.get("versi", 0) != 2: return null # simpanan 1.0 memakai papan lama
 	var x := Mesin.new()
 	x.muat(d)
 	return x
@@ -309,8 +309,8 @@ func _bot(t: Dictionary) -> void:
 		"kartu":
 			_lembar_kartu(t, false)
 			await tunggu(2.3)
-		"roda":
-			await _putar_roda(t.p)
+		"roda", "berkah":
+			await _putar_roda(t.p, t.j == "berkah")
 			_tutup_lapis()
 			return
 		"lelang":
@@ -568,8 +568,8 @@ func _minta(t: Dictionary) -> Dictionary:
 			isi.add_child(Gaya.baris("Sewa naik menjadi", Mesin.rp(m.sewa(t.i) * int(m.peta.kali_sewa[1]) / (2 if m.punya_paket(t.p, m.peta.petak[t.i].g) else 1))))
 			isi.add_child(Gaya.label("Telat sekali, tanah dan rumahnya disita bank.", 32, Gaya.MERAH, Gaya.tebal(), true))
 			isi.add_child(Gaya.deret([_tombol("Nanti saja", {"a": "tidak"}, Gaya.KRIM2), _tombol("Ambil KPR", {"a": "ambil"}, Gaya.HIJAU2)]))
-		"roda":
-			_roda_siap(t.p)
+		"roda", "berkah":
+			_roda_siap(t.p, t.j == "berkah")
 		"liburan":
 			var isi := _lembar("Liburan!", Color("6cc9a1"), "senyum")
 			isi.add_child(Gaya.label("Biaya liburan sesuai lemparan dadu, tiap angka Rp100.000.", 38, Gaya.TINTA, Gaya.isi(), true))
@@ -598,7 +598,7 @@ func _minta(t: Dictionary) -> Dictionary:
 			isi.add_child(Gaya.deret([_tombol_kelola(t.p), _tombol("Telat dulu", {"a": "telat"}, Gaya.KRIM2)]))
 		"krisis":
 			var isi := _lembar("Uang Kurang!", Gaya.MERAH, "kaget")
-			isi.add_child(Gaya.label("%s harus membayar %s: %s." % [q.nama, m.nama(t.ke) if t.ke >= 0 else "Brankas", t.alasan], 36, Gaya.TINTA, Gaya.isi(), true))
+			isi.add_child(Gaya.label("%s harus membayar %s: %s." % [q.nama, m.nama_tujuan(t.ke), t.alasan], 36, Gaya.TINTA, Gaya.isi(), true))
 			isi.add_child(Gaya.baris("Tagihan", Mesin.rp(t.n), 38))
 			isi.add_child(Gaya.baris("Uangmu", Mesin.rp(q.uang), 38))
 			isi.add_child(Gaya.baris("Kurang", Mesin.rp(maxi(0, t.n - q.uang)), 38, Gaya.MERAH))
@@ -752,16 +752,24 @@ func _ringkas_efek(e: Array) -> String:
 		"pinjol": return "Dapat %s, lalu bayar %s sebanyak %d kali" % [Mesin.rp(m._persen(x[1])), Mesin.rp(m._persen(x[2])), x[3]]
 	return ""
 
-func _roda_siap(p: int) -> void:
-	var isi := _lembar("Lapor Pajak: " + m.nama(p), Gaya.MERAH)
-	var r := Roda.new()
+func _lembar_roda(p: int, berkah: bool) -> Roda:
+	var isi := _lembar(("Berkah Paman: " if berkah else "Lapor Pajak: ") + m.nama(p), Color("e08a1e") if berkah else Gaya.MERAH)
+	var r := Roda.new(berkah)
 	isi.add_child(r)
-	isi.add_child(Gaya.baris("Total aset yang dihitung", Mesin.rp(m.total_aset(p))))
+	if berkah:
+		isi.add_child(Gaya.baris("Isi brankas (+)", Mesin.rp(m.s.brankas), 36, Color("1f7a45")))
+		isi.add_child(Gaya.baris("Gaji %s (-)" % m.nama(p), Mesin.rp(m.s.pemain[p].gaji), 36, Gaya.MERAH))
+	else:
+		isi.add_child(Gaya.baris("Total aset yang dihitung", Mesin.rp(m.total_aset(p))))
+	return r
+
+func _roda_siap(p: int, berkah: bool) -> void:
+	var r := _lembar_roda(p, berkah)
 	var b := Gaya.tombol("PUTAR", Gaya.EMAS, 54, 130)
 	b.pressed.connect(func():
 		b.disabled = true
 		_tanpa_animasi_roda(p, r))
-	isi.add_child(b)
+	r.get_parent().add_child(b)
 
 func _tanpa_animasi_roda(p: int, r: Roda) -> void:
 	m.jawab({"a": "putar"})
@@ -769,24 +777,28 @@ func _tanpa_animasi_roda(p: int, r: Roda) -> void:
 	dijawab.emit({"ulang": true})
 	_tutup_lapis()
 
-func _putar_roda(p: int) -> void:
-	var isi := _lembar("Lapor Pajak: " + m.nama(p), Gaya.MERAH)
-	var r := Roda.new()
-	isi.add_child(r)
+func _putar_roda(p: int, berkah: bool) -> void:
+	var r := _lembar_roda(p, berkah)
 	await tunggu(0.4)
 	if berhenti or m.s.selesai: return
 	m.jawab({"a": "putar"})
 	await _hasil_roda(p, r)
 
-func _hasil_roda(p: int, r: Roda) -> void:
+func _hasil_roda(_p: int, r: Roda) -> void:
 	var e := {}
 	for x in m.ev:
-		if x.e == "roda": e = x
+		if x.e in ["roda", "berkah"]: e = x
 	m.ev.erase(e)
 	await r.putar(e.k, laju)
-	var baik: bool = e.jenis != "kurang"
+	var baik: bool = not e.jenis in ["kurang", "bayar"]
+	var teks: String
+	if e.e == "berkah":
+		teks = "%s! %s" % [e.nama, "Bayar " + Mesin.rp(e.n) if not baik else ("Dapat " + Mesin.rp(e.n) if e.n > 0 else "Yah, brankasnya kosong.")]
+		if baik and e.n == 0: baik = false
+	else:
+		teks = {"lebih": "Lebih Bayar! Dapat ", "kurang": "Kurang Bayar! Bayar ", "restitusi": "RESTITUSI! Dapat "}[e.jenis] + Mesin.rp(e.n)
 	Suara.main("untung" if baik else "sial")
-	var l := Gaya.label({"lebih": "Lebih Bayar! Dapat ", "kurang": "Kurang Bayar! Bayar ", "restitusi": "RESTITUSI! Dapat "}[e.jenis] + Mesin.rp(e.n), 44, Color("1f7a45") if baik else Gaya.MERAH, Gaya.judul(), true)
+	var l := Gaya.label(teks, 44, Color("1f7a45") if baik else Gaya.MERAH, Gaya.judul(), true)
 	r.get_parent().add_child(l)
 	await tunggu(1.7)
 
@@ -795,7 +807,7 @@ func _hasil_roda(p: int, r: Roda) -> void:
 func _warna_petak(i: int) -> Color:
 	var q: Dictionary = m.peta.petak[i]
 	if q.j == "tanah": return Color(m.peta.grup[q.g].warna)
-	return {"stasiun": Color("e4572e"), "utilitas": Color("4fb3e8"), "istimewa": Gaya.EMAS}.get(q.j, Gaya.HIJAU2)
+	return {"stasiun": Color("e4572e"), "utilitas": Color("4fb3e8"), "berkah": Color("e08a1e")}.get(q.j, Gaya.HIJAU2)
 
 func _isi_petak(isi: VBoxContainer, i: int) -> void:
 	var q: Dictionary = m.peta.petak[i]
@@ -817,7 +829,6 @@ func _isi_petak(isi: VBoxContainer, i: int) -> void:
 			isi.add_child(Gaya.label("Paket %s: %s. Tiap rumah %s." % [m.peta.grup[q.g].nama, ", ".join(nama_paket), Gaya.jt(m.harga_bangunan(i))], 28, Color("6b5a48"), Gaya.tebal()))
 		"stasiun": isi.add_child(Gaya.label("Sewa naik sesuai jumlah stasiun: 500 rb, 1 jt, 2 jt, 4 jt.", 32))
 		"utilitas": isi.add_child(Gaya.label("Sewa: angka dadu x Rp50.000. Punya Listrik dan Air: x Rp125.000.", 32))
-		"istimewa": isi.add_child(Gaya.label("Petak istimewa. Sewa tetap %s, tidak bisa dibangun." % Mesin.rp(m.sewa(i)), 32))
 
 func s_rumah(i: int) -> int:
 	return m.s.rumah[i]
@@ -838,6 +849,7 @@ func info_petak(i: int) -> void:
 			"penjara": "Kalau cuma lewat atau mampir, aman.",
 			"masuk": "Langsung ke penjara tanpa gajian.",
 			"liburan": "Bayar biaya liburan: angka dadu x Rp100.000.",
+			"berkah": "Putar roda Paman! Bisa dapat 10%% sampai 100%% isi brankas (sekarang %s), atau malah bayar 50%% sampai 150%% gajimu ke brankas." % Mesin.rp(m.s.brankas),
 			"pajak": "Bayar PPh dari uang tunai dan PPN 12% dari nilai bangunan, lalu putar roda: Lebih Bayar, Kurang Bayar, atau Restitusi.",
 			"kartu": "Ambil satu kartu %s." % q.nama}[q.j], 38, Gaya.TINTA, Gaya.isi(), true))
 	else:

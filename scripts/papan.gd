@@ -131,7 +131,7 @@ func _petak(i: int) -> void:
 		"masuk": dasar = Color("cfdcf2")
 		"liburan": dasar = Color("cdeedd")
 		"pajak": dasar = Color("fbd6d0")
-		"istimewa": dasar = Color("fbe7a1")
+		"berkah": dasar = Color("fbe7a1")
 		"kartu": dasar = Color("ffe3bd") if q.t == "proyek" else Color("cfe4ec")
 	var milik: int = m.s.milik[i]
 	var b := StyleBoxFlat.new()
@@ -155,7 +155,7 @@ func _petak(i: int) -> void:
 				draw_texture_rect(Gaya.gambar("i_rumah"), Rect2(r.position + Vector2(r.size.x / 2 + (k - n / 2.0) * 34.0, -4), Vector2(34, 34)), false)
 		_teks(Gaya.tebal(), Rect2(r.position + Vector2(5, h + 2), Vector2(r.size.x - 10, r.size.y - h - 34)), nama_pendek(q), 25, Gaya.TINTA)
 	else:
-		var ik: String = {"kartu": q.get("t", ""), "stasiun": "stasiun", "utilitas": q.get("ikon", ""), "istimewa": "scbd"}.get(q.j, q.j)
+		var ik: String = {"kartu": q.get("t", ""), "stasiun": "stasiun", "utilitas": q.get("ikon", "")}.get(q.j, q.j)
 		var uk := minf(r.size.y * 0.52, 78.0)
 		draw_texture_rect(Gaya.gambar("i_" + ik), Rect2(Vector2(r.get_center().x - uk / 2, r.position.y + 6), Vector2(uk, uk)), false)
 		var bawah := 30.0 if q.has("harga") else 4.0

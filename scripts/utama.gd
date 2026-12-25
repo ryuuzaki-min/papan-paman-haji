@@ -81,6 +81,8 @@ func menu() -> void:
 	var f := Gaya.foto("paman_senyum", Vector2(0, 500))
 	f.size_flags_vertical = SIZE_EXPAND_FILL
 	k.add_child(f)
+	if Permainan.ada_simpanan() and Permainan.baca_simpanan() == null:
+		Permainan.hapus_simpanan() # dari versi lama, papannya sudah beda
 	if Permainan.ada_simpanan():
 		var l := Gaya.tombol("Lanjutkan permainan", Gaya.HIJAU2, 50, 140)
 		l.pressed.connect(func():

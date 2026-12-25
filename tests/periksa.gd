@@ -17,5 +17,6 @@ static func periksa(m: Mesin) -> String:
 		if q.gaji > m.s.gaji_awal * 3: return "gaji lewat batas"
 		for j in q.utang:
 			if q.utang[j].sisa <= 0: return "utang nol tersisa"
+	if m.s.brankas < 0: return "brankas minus"
 	if not m.s.selesai and m.tunda().is_empty(): return "tidak ada pertanyaan"
 	return ""

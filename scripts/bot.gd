@@ -57,7 +57,7 @@ static func langkah(m: Mesin) -> void:
 	match t.j:
 		"pinjaman":
 			_pinjaman(m, t, p)
-		"lempar", "liburan", "roda", "kartu":
+		"lempar", "liburan", "roda", "berkah", "kartu":
 			m.jawab({"a": "ok"})
 		"penjara":
 			if not q.bebas.is_empty():
