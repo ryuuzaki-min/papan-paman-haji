@@ -11,7 +11,9 @@ jobs:
     env:
       GODOT: 4.5.1
     steps:
-      - uses: actions/checkout@v4
+      # Repo ini berformat SHA-256, yang belum didukung actions/checkout@v4.
+      - name: Ambil kode
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Pasang Godot
