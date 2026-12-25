@@ -1,6 +1,6 @@
 # Papan Paman Haji
 
-Game papan keluarga dengan satir sosial Indonesia, untuk 2 sampai 6 pemain di satu HP Android. Edisi: Jakarta dan Bandung.
+Game papan keluarga dengan satir sosial Indonesia, untuk 2 sampai 6 pemain di satu HP Android. Edisi: Jakarta, Bandung, dan Banjar Raya.
 
 Unduh APK di halaman **Releases**.
 

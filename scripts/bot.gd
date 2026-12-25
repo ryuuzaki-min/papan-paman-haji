@@ -62,12 +62,12 @@ static func langkah(m: Mesin) -> void:
 		"penjara":
 			if not q.bebas.is_empty():
 				m.jawab({"a": "kartu"})
-			elif uang > jaga + 2 * Mesin.DENDA_PENJARA and m.s.nomor < 40 * m.s.pemain.size():
+			elif uang > jaga + 2 * m.denda() and m.s.nomor < 40 * m.s.pemain.size():
 				m.jawab({"a": "bayar"})
 			else:
 				m.jawab({"a": "lempar"})
 		"phk":
-			if uang >= Mesin.DENDA_PENJARA * 2:
+			if uang >= m.denda() * 2:
 				m.jawab({"a": "bayar"})
 			elif not q.bebas.is_empty():
 				m.jawab({"a": "kartu"})
@@ -91,7 +91,7 @@ static func langkah(m: Mesin) -> void:
 		"kpr":
 			m.jawab({"a": "ambil" if q.gaya > 0 and t.harga < m.s.gaji_awal * 1.5 and m.total_utang(p) < q.gaji * 2 else "tidak"})
 		"tawaran":
-			var v: float = nilai(m, p, t.i) if t.has("i") else 400000.0
+			var v: float = nilai(m, p, t.i) if t.has("i") else m.denda() * 0.8
 			m.jawab({"a": "terima" if t.n <= v * 0.95 and uang - t.n >= jaga * 0.5 else "tolak"})
 		"tebus_aset":
 			m.jawab({"a": "ambil" if nilai(m, p, t.i) >= t.n and uang - t.n >= jaga else "tidak"})
@@ -155,7 +155,7 @@ static func _urus(m: Mesin, p: int) -> bool:
 	for j in ["online", "haji"]:
 		if q.utang.has(j) and lebih > 0:
 			var n: int = mini(lebih, q.utang[j].sisa)
-			if n >= 100000 or n == q.utang[j].sisa:
+			if n >= m.denda() / 5 or n == q.utang[j].sisa:
 				return m.kelola({"a": "lunasi", "jenis": j, "n": n}) == ""
 	var pilih := -1
 	var nilai_pilih := 0.0

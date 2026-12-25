@@ -572,7 +572,7 @@ func _minta(t: Dictionary) -> Dictionary:
 			_roda_siap(t.p, t.j == "berkah")
 		"liburan":
 			var isi := _lembar("Liburan!", Color("6cc9a1"), "senyum")
-			isi.add_child(Gaya.label("Biaya liburan sesuai lemparan dadu, tiap angka Rp100.000.", 38, Gaya.TINTA, Gaya.isi(), true))
+			isi.add_child(Gaya.label("Biaya liburan sesuai lemparan dadu, tiap angka %s." % Mesin.rp(m.liburan_kali()), 38, Gaya.TINTA, Gaya.isi(), true))
 			isi.add_child(_tombol("Lempar dadu", {"a": "ok"}, w, 44))
 		"penjara", "phk":
 			var phk: bool = t.j == "phk"
@@ -581,8 +581,8 @@ func _minta(t: Dictionary) -> Dictionary:
 			isi.add_child(Gaya.label(("%s masih kena PHK, jadi belum gajian. Dapat kerja dulu, ya!" if phk else "%s di penjara, tapi sewa tetap masuk.") % q.nama, 38, Gaya.TINTA, Gaya.isi(), true))
 			isi.add_child(Gaya.label("Kesempatan %d dari 3. Kalau yang ketiga gagal, wajib bayar." % ke, 32, Color("8a4b1f"), Gaya.tebal(), true))
 			isi.add_child(_tombol("Coba dadu kembar", {"a": "lempar"}, w, 42))
-			var b := _tombol("Bayar Rp500.000", {"a": "bayar"}, Gaya.EMAS)
-			b.disabled = q.uang < Mesin.DENDA_PENJARA
+			var b := _tombol("Bayar " + Mesin.rp(m.denda()), {"a": "bayar"}, Gaya.EMAS)
+			b.disabled = q.uang < m.denda()
 			isi.add_child(b)
 			if not q.bebas.is_empty():
 				isi.add_child(_tombol("Pakai kartu " + _nama_bebas(q.bebas.back()), {"a": "kartu"}, Gaya.HIJAU2))
@@ -827,8 +827,8 @@ func _isi_petak(isi: VBoxContainer, i: int) -> void:
 			var nama_paket := []
 			for a in m.anggota(q.g): nama_paket.append(m.peta.petak[a].nama)
 			isi.add_child(Gaya.label("Paket %s: %s. Tiap rumah %s." % [m.peta.grup[q.g].nama, ", ".join(nama_paket), Gaya.jt(m.harga_bangunan(i))], 28, Color("6b5a48"), Gaya.tebal()))
-		"stasiun": isi.add_child(Gaya.label("Sewa naik sesuai jumlah stasiun: 500 rb, 1 jt, 2 jt, 4 jt.", 32))
-		"utilitas": isi.add_child(Gaya.label("Sewa: angka dadu x Rp50.000. Punya Listrik dan Air: x Rp125.000.", 32))
+		"stasiun": isi.add_child(Gaya.label("Sewa naik sesuai jumlah stasiun: %s." % ", ".join(m.peta.stasiun_sewa.map(func(x): return Gaya.jt(int(x)))), 32))
+		"utilitas": isi.add_child(Gaya.label("Sewa: angka dadu x %s. Punya Listrik dan Air: x %s." % [Mesin.rp(int(m.peta.utilitas_kali[0])), Mesin.rp(int(m.peta.utilitas_kali[1]))], 32))
 
 func s_rumah(i: int) -> int:
 	return m.s.rumah[i]
@@ -848,7 +848,7 @@ func info_petak(i: int) -> void:
 			"start": "Lewat atau berhenti di sini: gajian, lalu bayar pajak properti dan cicilan utang.",
 			"penjara": "Kalau cuma lewat atau mampir, aman.",
 			"masuk": "Langsung ke penjara tanpa gajian.",
-			"liburan": "Bayar biaya liburan: angka dadu x Rp100.000.",
+			"liburan": "Bayar biaya liburan: angka dadu x %s." % Mesin.rp(m.liburan_kali()),
 			"berkah": "Putar roda Paman! Bisa dapat 10%% sampai 100%% isi brankas (sekarang %s), atau malah bayar 50%% sampai 150%% gajimu ke brankas." % Mesin.rp(m.s.brankas),
 			"pajak": "Bayar PPh dari uang tunai dan PPN 12% dari nilai bangunan, lalu putar roda: Lebih Bayar, Kurang Bayar, atau Restitusi.",
 			"kartu": "Ambil satu kartu %s." % q.nama}[q.j], 38, Gaya.TINTA, Gaya.isi(), true))
@@ -938,7 +938,7 @@ func _isi_pemain(p: int, kelola: bool) -> void:
 			var b := Gaya.tombol("Jual", Gaya.EMAS, 30, 84)
 			b.size_flags_horizontal = SIZE_SHRINK_END
 			b.custom_minimum_size.x = 170
-			b.pressed.connect(_jual_ke.bind(p, {"a": "jual_kartu", "kartu": c}, "Kartu " + _nama_bebas(c), Mesin.DENDA_PENJARA))
+			b.pressed.connect(_jual_ke.bind(p, {"a": "jual_kartu", "kartu": c}, "Kartu " + _nama_bebas(c), m.denda()))
 			h.add_child(b)
 		k.add_child(h)
 	for i in m.milik_pemain(p):

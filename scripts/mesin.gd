@@ -16,7 +16,7 @@ const NAMA_UTANG := {"bank": "Pinjaman Bank", "kpr": "KPR", "haji": "Pinjaman Pa
 const PELUANG_BANK := 0.40
 const PELUANG_HAJI := 0.60 # 50% lebih sering daripada bank
 const POTONGAN_ONLINE := 0.10
-const DENDA_PENJARA := 500000
+const DENDA_PENJARA := 500000 # bawaan; peta boleh menggantinya
 const PPH := [[1.0, 0.05], [3.0, 0.15], [6.0, 0.25], [12.0, 0.30], [1e9, 0.35]] # batas dalam kali gaji awal
 const PPN := 0.12
 ## 12 juring roda Lapor Pajak
@@ -61,6 +61,12 @@ static func bulat(x: float) -> int:
 	return int(round(x / 1000.0)) * 1000
 
 # ------------------------------------------------------------------ persiapan
+
+func denda() -> int:
+	return int(peta.get("denda", DENDA_PENJARA))
+
+func liburan_kali() -> int:
+	return int(peta.get("liburan", 100000))
 
 func _muat_data(nama_peta: String) -> void:
 	peta = baca_json("res://data/peta/%s.json" % nama_peta)
@@ -751,11 +757,11 @@ func _j_penjara(t: Dictionary, a: Dictionary) -> String:
 	var q: Dictionary = s.pemain[t.p]
 	match a.a:
 		"bayar":
-			if q.uang < DENDA_PENJARA:
+			if q.uang < denda():
 				return "Uangmu belum cukup"
 			tutup()
 			q.penjara = 0
-			sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}, {"l": "siap", "p": t.p}])
+			sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": denda(), "alasan": "Tebusan penjara"}, {"l": "siap", "p": t.p}])
 		"kartu":
 			if q.bebas.is_empty():
 				return "Tidak punya kartu bebas penjara"
@@ -776,7 +782,7 @@ func _j_penjara(t: Dictionary, a: Dictionary) -> String:
 			elif q.penjara >= 3:
 				q.penjara = 0
 				_langkah_jalan(t.p)
-				sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": DENDA_PENJARA, "alasan": "Tebusan penjara"}])
+				sisip([{"l": "bayar", "p": t.p, "ke": KE_BRANKAS, "n": denda(), "alasan": "Tebusan penjara"}])
 			else:
 				q.penjara += 1
 				catat("gagal", {"p": t.p, "teks": "%s belum dapat dadu kembar." % nama(t.p)})
@@ -787,11 +793,11 @@ func _j_phk(t: Dictionary, a: Dictionary) -> String:
 	var q: Dictionary = s.pemain[t.p]
 	match a.a:
 		"bayar":
-			if q.uang < DENDA_PENJARA:
+			if q.uang < denda():
 				return "Uangmu belum cukup"
 			tutup()
 			_kerja_lagi(t.p, t.kali)
-			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": DENDA_PENJARA, "alasan": "Biaya melamar kerja"}])
+			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya melamar kerja"}])
 		"kartu":
 			if q.bebas.is_empty():
 				return "Tidak punya kartunya"
@@ -808,7 +814,7 @@ func _j_phk(t: Dictionary, a: Dictionary) -> String:
 				q.phk_coba += 1
 				if q.phk_coba >= 3:
 					_kerja_lagi(t.p, t.kali)
-					sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": DENDA_PENJARA, "alasan": "Biaya melamar kerja"}])
+					sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya melamar kerja"}])
 				else:
 					catat("gagal", {"p": t.p, "teks": "%s belum dapat kerja. Kami kabari lagi, katanya." % nama(t.p)})
 	return ""
@@ -821,7 +827,7 @@ func _j_liburan(t: Dictionary, _a: Dictionary) -> String:
 	tutup()
 	var d := [rng.randi_range(1, 6), rng.randi_range(1, 6)]
 	catat("dadu", {"p": t.p, "d": d, "liburan": true})
-	sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": (d[0] + d[1]) * 100000, "alasan": "Liburan"}])
+	sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": (d[0] + d[1]) * liburan_kali(), "alasan": "Liburan"}])
 	return ""
 
 func _j_beli(t: Dictionary, a: Dictionary) -> String:
