@@ -83,6 +83,11 @@ func _muat_data(nama_peta: String) -> void:
 	if kartu.has("pns"):
 		dek = kartu
 		kartu = dek.pns
+	var klg := baca_json("res://data/kartu/keluarga.json") # kartu keluarga ikut di semua papan
+	for k in (dek.values() if not dek.is_empty() else [kartu]):
+		for t in klg:
+			for sisi in klg[t]:
+				k[t][sisi].append_array(klg[t][sisi])
 	iklan = baca_json("res://data/pinjaman.json")
 	for p in peta.petak:
 		if p.has("harga"):
@@ -577,7 +582,7 @@ func _l_cicilan(l: Dictionary) -> void:
 	var o := []
 	var sisa := []
 	for c in s.pemain[l.p].cicil:
-		o.append({"l": "bayar", "p": l.p, "ke": -1, "n": c.jumlah, "alasan": "Tagihan pinjol pakai KTP-mu"})
+		o.append({"l": "bayar", "p": l.p, "ke": -1, "n": c.jumlah, "alasan": "Cicilan " + c.get("alasan", "pinjol pakai KTP-mu")})
 		c.n -= 1
 		if c.n > 0:
 			sisa.append(c)
@@ -753,8 +758,9 @@ func _efek(p: int, t: String, c: Dictionary) -> void:
 						k = x
 				o.append({"l": "bayar", "p": k, "ke": -1, "n": bulat(s.pemain[k].uang * e[1] / 100.0), "alasan": c.t})
 			"pinjol":
-				s.pemain[p].cicil.append({"n": int(e[3]), "jumlah": _persen(e[2])})
-				_dapat(p, _persen(e[1]), c.t)
+				s.pemain[p].cicil.append({"n": int(e[3]), "jumlah": _persen(e[2]), "alasan": c.t})
+				if e[1] > 0:
+					_dapat(p, _persen(e[1]), c.t)
 	sisip(o)
 
 ## Hukuman disiplin PNS, meniru tingkatan PP 94/2021. Teguran ketiga naik jadi hukuman sedang.

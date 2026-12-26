@@ -39,7 +39,7 @@ Sisa Uang Fotokopi|Kembalian fotokopi setahun akhirnya dikembalikan juga.|uang 1
 #brankas rugi
 Potongan Ini Itu|Iuran ini, sumbangan itu. Slip gajimu lebih panjang dari napasmu.|uang -15
 Judi Online|Awalnya dikasih menang, ujungnya saldo hilang dan ketahuan atasan. Jangan dicoba di dunia nyata!|uang -60;disiplin sedang
-SK Digadaikan|SK-mu menginap di bank. Uangnya cair sekarang, cicilannya datang lima kali tiap lewat Start.|pinjol 100 30 5
+Daftar Haji Orang Tua|Ibu dan bapak ingin daftar haji. SK-mu menginap di bank, kamu yang mencicil. Kali ini ikhlas.|pinjol 0 10 5
 Uang Kuliah Naik|Uang kuliah anak naik lagi. Fasilitas barunya: satu dispenser.|uang -50
 Musim Undangan|Satu kantor, lima hajatan, satu hari Minggu. Amplopnya jangan kosong.|uang -12
 Seragam Ganti Model|Seragam ganti model lagi. Yang lama baru lunas kemarin.|uang -18
@@ -57,8 +57,10 @@ Kotak Kue Rapat|Pulang membawa tiga kotak kue rapat. Makan malam aman.|uang 3
 Keripik Koperasi|Keripik buatan rumahmu laris di koperasi kantor.|uang 20
 Penyelamat Proyektor|Cuma kamu yang bisa menyambungkan proyektor. Pimpinan terharu, kamu naik pangkat.|naik
 Juara Tarik Tambang|Kantormu juara lomba tujuh belasan. Hadiahnya dibagi rata.|uang 40
+Mutasi Ikut Pasangan|SK mutasi mendekatkan kamu dengan pasangan. Mertua ikut senang. Gaji dobel kalau melewati Start!|mutasi
 Biduan Kantor|Kamu menyanyi di acara akhir tahun. Semua pemain ikut menyawer.|terima_semua 3
 #jalanan rugi
+Berjauhan Lagi|Baru sebulan serumah dengan keluarga, SK mutasi datang lagi.|mutasi
 Mutasi Dadakan|SK keluar Jumat sore, Senin pagi sudah harus melapor.|mutasi
 Rotasi Nasional|Semua digeser satu kursi. Kursimu kebetulan paling jauh.|mutasi
 Terlalu Banyak Bertanya|Kamu bertanya di rapat. Jawabannya berupa SK mutasi.|mutasi
@@ -149,6 +151,6 @@ for kerja, teks in K.items():
             a = y.split(); ef.append([a[0]] + [int(z) if z.lstrip('-').isdigit() else z for z in a[1:]])
         kini.append({'t': t, 'x': x, 'e': ef})
     for d in h[kerja]:
-        assert len(h[kerja][d]['untung']) == len(h[kerja][d]['rugi']) == 10, (kerja, d)
+        assert len(h[kerja][d]['untung']) == len(h[kerja][d]['rugi']) >= 10, (kerja, d)
     print(kerja, 'mutasi:', sum(c['e'][0][0] == 'mutasi' for d in h[kerja].values() for s in ('untung', 'rugi') for c in d[s]))
 json.dump(h, open(A + '/data/kartu/nusantara.json', 'w'), ensure_ascii=False, indent=1)

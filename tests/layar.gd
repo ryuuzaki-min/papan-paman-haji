@@ -30,6 +30,25 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 	u.persiapan()
 	await create_timer(0.3).timeout
 	await potret("01_persiapan")
+	var asli: String = u.pilihan.peta
+	for x in ["jakarta", "sumatera", "nusantara"]:
+		u.pilihan.peta = x
+		u.persiapan()
+		await create_timer(0.7).timeout
+		await potret("01_papan_" + x)
+	u.pilihan.mode = "campur"
+	for h in [1, 2]:
+		u.persiapan(h)
+		await create_timer(0.7).timeout
+		await potret("01_langkah_%d" % (h + 1))
+	u.pilihan.jumlah = 6
+	u.pilihan.manusia = 6
+	u.persiapan(1)
+	await create_timer(0.7).timeout
+	await potret("01_enam")
+	u.pilihan.jumlah = np
+	u.pilihan.manusia = nm
+	u.pilihan.peta = asli
 	u.setelan.cepat = true
 	u.mulai_baru()
 	var g: Permainan = u._main
@@ -58,7 +77,7 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 			continue
 		if g.m.dek.size() > 0 and t.j == "akhir": # papan Nusantara: potret kartu khas profesi
 			var lanjut := false
-			for c in [["pns", "proyek", "rugi", 6], ["pns", "brankas", "rugi", 1], ["wira", "jalanan", "rugi", 7]]:
+			for c in [["pns", "proyek", "rugi", 6], ["pns", "brankas", "rugi", 1], ["pns", "brankas", "rugi", 2], ["pns", "brankas", "rugi", 10], ["wira", "jalanan", "rugi", 7]]:
 				var n := "k_%s_%s_%d" % [c[0], c[1], c[3]]
 				if sudah.has(n) or g.m.kerja(t.p) != c[0]: continue
 				var krt: Dictionary = g.m.dek[c[0]][c[1]][c[2]][c[3]]

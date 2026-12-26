@@ -1,0 +1,260 @@
+{
+ "proyek": {
+  "untung": [
+   {
+    "t": "Mandor Rumah Mertua",
+    "x": "Kamu jadi mandor renovasi rumah mertua. Upahnya uang sungguhan, bukan cuma ucapan terima kasih.",
+    "e": [
+     [
+      "uang",
+      40
+     ]
+    ]
+   },
+   {
+    "t": "Warisan Dibagi Rata",
+    "x": "Tanah kakek laku dan dibagi rata tanpa ribut. Peristiwa langka, tolong difoto.",
+    "e": [
+     [
+      "uang",
+      100
+     ]
+    ]
+   },
+   {
+    "t": "Pagar Tetangga",
+    "x": "Tetangga memesan pagar kepadamu dan bayar lunas di muka.",
+    "e": [
+     [
+      "uang",
+      25
+     ]
+    ]
+   },
+   {
+    "t": "Tabungan Rahasia Bapak",
+    "x": "Bapak diam-diam menabung untuk modalmu. Kamu pura-pura kelilipan.",
+    "e": [
+     [
+      "uang",
+      60
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Atap Rumah Ibu Bocor",
+    "x": "Semua anak sayang ibu. Kebetulan yang rumahnya paling dekat cuma kamu.",
+    "e": [
+     [
+      "uang",
+      -50
+     ]
+    ]
+   },
+   {
+    "t": "Usaha Ketiga Adik Ipar",
+    "x": "Adik ipar buka usaha ketiga dan butuh modal. Dua yang pertama jangan ditanya.",
+    "e": [
+     [
+      "uang",
+      -60
+     ]
+    ]
+   },
+   {
+    "t": "Salah Bongkar",
+    "x": "Tukang yang kamu panggil malah membongkar pagar tetangga. Ganti pagarnya.",
+    "e": [
+     [
+      "uang",
+      -30
+     ]
+    ]
+   },
+   {
+    "t": "Motor Atas Namamu",
+    "x": "Yang naik motornya adik ipar. Yang ditelepon penagihnya kamu.",
+    "e": [
+     [
+      "uang",
+      -40
+     ]
+    ]
+   }
+  ]
+ },
+ "brankas": {
+  "untung": [
+   {
+    "t": "Kiriman Ibu",
+    "x": "Harusnya kamu yang mengirim uang. Ibu malah kirim duluan, katanya buat jajan.",
+    "e": [
+     [
+      "uang",
+      20
+     ]
+    ]
+   },
+   {
+    "t": "Utang Sepupu Lunas",
+    "x": "Sepupu melunasi utang lima tahun lalu tanpa ditagih. Kamu cek tanggalan.",
+    "e": [
+     [
+      "uang",
+      35
+     ]
+    ]
+   },
+   {
+    "t": "Arisan Ibu Cair",
+    "x": "Kocokan arisan ibu keluar. Kamu kebagian karena rajin membayari iurannya.",
+    "e": [
+     [
+      "uang",
+      25
+     ]
+    ]
+   },
+   {
+    "t": "THR dari Om",
+    "x": "Umurmu sudah segini dan masih dapat THR dari om. Diterima dengan khidmat.",
+    "e": [
+     [
+      "uang",
+      15
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Arisan Orang Tua",
+    "x": "Ibu ikut tiga arisan sekaligus. Yang setor kamu.",
+    "e": [
+     [
+      "uang",
+      -20
+     ]
+    ]
+   },
+   {
+    "t": "Angsuran Adik Ipar",
+    "x": "Katanya cuma tiga bulan, Kak. Ini bulan kesebelas.",
+    "e": [
+     [
+      "uang",
+      -35
+     ]
+    ]
+   },
+   {
+    "t": "Saudara Pinjam Uang",
+    "x": "Pinjamnya lewat telepon sambil terisak. Besoknya fotonya di pantai.",
+    "e": [
+     [
+      "uang",
+      -30
+     ]
+    ]
+   },
+   {
+    "t": "Kumpul Keluarga Besar",
+    "x": "Acaranya butuh tenda, katering, dan kamu.",
+    "e": [
+     [
+      "uang",
+      -20
+     ]
+    ]
+   }
+  ]
+ },
+ "jalanan": {
+  "untung": [
+   {
+    "t": "Mangga Tetangga",
+    "x": "Pohon mangga tetangga panen. Kamu dapat sekeranjang dan sisanya boleh dijual.",
+    "e": [
+     [
+      "uang",
+      5
+     ]
+    ]
+   },
+   {
+    "t": "Titip Rumah",
+    "x": "Tetangga mudik, kamu yang jaga rumahnya. Pulangnya ia bawa oleh-oleh dan amplop.",
+    "e": [
+     [
+      "uang",
+      15
+     ]
+    ]
+   },
+   {
+    "t": "Dijemput Bapak",
+    "x": "Motormu mogok dan bapak datang menjemput. Bensinnya sekalian dibayari.",
+    "e": [
+     [
+      "uang",
+      6
+     ]
+    ]
+   },
+   {
+    "t": "Karaoke Keluarga",
+    "x": "Kamu juara karaoke kumpul keluarga. Semua pemain ikut menyawer.",
+    "e": [
+     [
+      "terima_semua",
+      3
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Oleh-oleh Sekampung",
+    "x": "Pulang kampung bawa satu kardus oleh-oleh. Yang antre tiga RT.",
+    "e": [
+     [
+      "uang",
+      -12
+     ]
+    ]
+   },
+   {
+    "t": "Antar Saudara",
+    "x": "Saudara minta diantar ke bandara jam tiga pagi. Bensin dan parkirnya kamu.",
+    "e": [
+     [
+      "uang",
+      -8
+     ]
+    ]
+   },
+   {
+    "t": "Sebelas Keponakan",
+    "x": "Keponakanmu sebelas orang. Ulang tahunnya bulan ini semua.",
+    "e": [
+     [
+      "uang",
+      -10
+     ]
+    ]
+   },
+   {
+    "t": "Tetangga Hajatan",
+    "x": "Tendanya menutup pintu rumahmu. Amplopnya tetap wajib.",
+    "e": [
+     [
+      "uang",
+      -8
+     ]
+    ]
+   }
+  ]
+ }
+}

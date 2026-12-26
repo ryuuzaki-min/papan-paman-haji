@@ -749,6 +749,7 @@ func _ringkas_efek(x: Array, kerja := "umum") -> String:
 		"mutasi": return "Pindah wilayah"
 		"gusur": return "Kehilangan satu rumah"
 		"audit": return "Yang terkaya bayar %d%% uang tunainya" % x[1]
+		"pinjol" when x[1] == 0: return "Cicil %s tiap lewat Start, %d kali" % [Mesin.rp(m._persen(x[2])), x[3]]
 		"pinjol": return "Dapat %s, lalu bayar %s sebanyak %d kali" % [Mesin.rp(m._persen(x[1])), Mesin.rp(m._persen(x[2])), x[3]]
 	return ""
 

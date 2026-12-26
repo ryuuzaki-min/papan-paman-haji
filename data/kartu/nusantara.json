@@ -330,13 +330,13 @@
      ]
     },
     {
-     "t": "SK Digadaikan",
-     "x": "SK-mu menginap di bank. Uangnya cair sekarang, cicilannya datang lima kali tiap lewat Start.",
+     "t": "Daftar Haji Orang Tua",
+     "x": "Ibu dan bapak ingin daftar haji. SK-mu menginap di bank, kamu yang mencicil. Kali ini ikhlas.",
      "e": [
       [
        "pinjol",
-       100,
-       30,
+       0,
+       10,
        5
       ]
      ]
@@ -503,6 +503,15 @@
      ]
     },
     {
+     "t": "Mutasi Ikut Pasangan",
+     "x": "SK mutasi mendekatkan kamu dengan pasangan. Mertua ikut senang. Gaji dobel kalau melewati Start!",
+     "e": [
+      [
+       "mutasi"
+      ]
+     ]
+    },
+    {
      "t": "Biduan Kantor",
      "x": "Kamu menyanyi di acara akhir tahun. Semua pemain ikut menyawer.",
      "e": [
@@ -514,6 +523,15 @@
     }
    ],
    "rugi": [
+    {
+     "t": "Berjauhan Lagi",
+     "x": "Baru sebulan serumah dengan keluarga, SK mutasi datang lagi.",
+     "e": [
+      [
+       "mutasi"
+      ]
+     ]
+    },
     {
      "t": "Mutasi Dadakan",
      "x": "SK keluar Jumat sore, Senin pagi sudah harus melapor.",
