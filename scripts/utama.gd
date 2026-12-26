@@ -154,10 +154,10 @@ func persiapan() -> void:
 	var umr: float = Mesin.baca_json("res://data/peta/%s.json" % pilihan.peta).umr
 	_pilih(isi, "Papan kota", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "solo"]], "peta")
 	_pilih(isi, "Papan pulau", [["Sumatera", "sumatera"], ["Jawa", "jawa"], ["Kalimantan", "kalimantan"], ["Sulawesi", "sulawesi"], ["Bali–Nusra", "balinusra"], ["Maluku–Papua", "malukupapua"]], "peta", 3)
-	_pilih(isi, "Papan Indonesia", [["Nusantara: PNS vs Wiraswasta", "nusantara"]], "peta")
+	_pilih(isi, "Papan Indonesia", [["Nusantara", "nusantara"]], "peta")
 	var nusa: bool = pilihan.peta == "nusantara"
 	if nusa:
-		_pilih(isi, "Profesi pemain", [["PNS", "pns"], ["Wiraswasta", "wira"], ["Campur", "campur"]], "mode")
+		_pilih(isi, "Mode Nusantara", [["Sesama PNS", "pns"], ["Sesama Wiraswasta", "wira"], ["PNS vs Wiraswasta", "campur"]], "mode")
 		if pilihan.mode != "wira":
 			isi.add_child(Gaya.label("PNS: gaji awal Rp7.785.700 (gaji pokok III/a + tunjangan 5 juta), naik tiap dua putaran.", 28, Color("6b5a48"), Gaya.tebal()))
 		if pilihan.mode != "pns":
