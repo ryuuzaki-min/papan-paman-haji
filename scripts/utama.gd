@@ -77,7 +77,7 @@ func menu() -> void:
 	Suara.lagu("musik_menu")
 	var k := _ganti("Menu")
 	_judul(k, "PAPAN\nPAMAN HAJI", 176, Gaya.EMAS)
-	k.add_child(Gaya.label("Jakarta · Bandung\nBanjar Raya · Solo\nPulau Sumatera", 46, Gaya.KRIM, Gaya.judul(), true))
+	k.add_child(Gaya.label("4 papan kota · 6 papan pulau", 46, Gaya.KRIM, Gaya.judul(), true))
 	var f := Gaya.foto("paman_senyum", Vector2(0, 500))
 	f.size_flags_vertical = SIZE_EXPAND_FILL
 	k.add_child(f)
@@ -113,12 +113,16 @@ func aturan() -> void:
 	b.pressed.connect(menu)
 	k.add_child(b)
 
-func _pilih(k: Control, judul: String, opsi: Array, kunci: String) -> void:
+func _pilih(k: Control, judul: String, opsi: Array, kunci: String, per_baris := 6) -> void:
 	var kol := VBoxContainer.new()
 	kol.add_theme_constant_override("separation", 10)
 	kol.add_child(Gaya.label(judul, 36, Gaya.TINTA, Gaya.judul()))
-	var d := Gaya.deret([], 12)
-	for o in opsi:
+	var d: Container
+	for i in opsi.size():
+		var o: Array = opsi[i]
+		if i % per_baris == 0:
+			d = Gaya.deret([], 12)
+			kol.add_child(d)
 		var b := Gaya.tombol(o[0], Gaya.EMAS if pilihan[kunci] == o[1] else Gaya.KRIM2, 32, 84)
 		b.disabled = o.size() > 2
 		(b.get_theme_stylebox("normal") as StyleBoxFlat).set_content_margin_all(6)
@@ -130,7 +134,6 @@ func _pilih(k: Control, judul: String, opsi: Array, kunci: String) -> void:
 			pilihan.manusia = clampi(pilihan.manusia, 0, pilihan.jumlah)
 			persiapan())
 		d.add_child(b)
-	kol.add_child(d)
 	k.add_child(kol)
 
 func persiapan() -> void:
@@ -147,9 +150,10 @@ func persiapan() -> void:
 	isi.size_flags_horizontal = SIZE_EXPAND_FILL
 	isi.add_theme_constant_override("separation", 26)
 	g.add_child(isi)
-	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar", "solo", "sumatera"]: pilihan["peta"] = "jakarta"
+	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar", "solo", "sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua"]: pilihan["peta"] = "jakarta"
 	var umr: float = Mesin.baca_json("res://data/peta/%s.json" % pilihan.peta).umr
-	_pilih(isi, "Papan", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "solo"], ["Pulau Sumatera", "sumatera"]], "peta")
+	_pilih(isi, "Papan kota", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "solo"]], "peta")
+	_pilih(isi, "Papan pulau", [["Sumatera", "sumatera"], ["Jawa", "jawa"], ["Kalimantan", "kalimantan"], ["Sulawesi", "sulawesi"], ["Bali–Nusra", "balinusra"], ["Maluku–Papua", "malukupapua"]], "peta", 3)
 	_pilih(isi, "Jumlah pemain", range(2, 7).map(func(x): return [str(x), x]), "jumlah")
 	_pilih(isi, "Pemain manusia (sisanya bot)", range(1, pilihan.jumlah + 1).map(func(x): return [str(x), x]), "manusia")
 	for i in pilihan.manusia:

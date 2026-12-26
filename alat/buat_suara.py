@@ -161,6 +161,46 @@ kota('sumatera',112,[64,68,69,71,72,74,76,77,79,81,83],
  "4 5:.5 4:.5 3 2 3:.5 4:.5 6:2 7 6:.5 5:.5 4 6 5:2 3:.5 4:.5 5 4 3 2:2 1 3 4:.5 3:.5 1 2:2 3 4 5 4:2 2:2",
  "8 9:.5 8:.5 7 6 7:.5 8:.5 6:2 9 8:.5 7:.5 6 7 6:2 5:.5 6:.5 7 6 4 5:2 3 4 6:.5 4:.5 3 2:2 3 4 6 4:2 2:2",
  [('A',[('petik',0)],ir_bjr),('A',[('suling',0),('petik',0)],ir_bjr),('B',[('gesek',0)],ir_bjr),('A',[('gesek',0),('petik',0)],ir_bjr)])
+# Mode pulau: semua melodi orisinal, iringan memakai warna alat setempat
+def pas(t):                         # nada terakhir mengisi sisa sampai 32 ketuk
+    n=[float(x.split(':')[1]) if ':' in x else 1 for x in t.split()];s=32-sum(n[:-1]);assert s>0,s
+    a,z=t.rsplit(' ',1);return a+' %s:%g'%(z.split(':')[0],s)
+def iring(alat,pola,akar,tabuh,gongan=16,naik=0,keras=.4):
+    def g(p,o,seq,bpm):
+        for k in range(32):
+            for i in range(2): jalur(p,alat,[(pola[(2*k+i)%len(pola)],.5)],bpm,o+k+i*.5,naik,keras)
+            if k%2==0: p.append((o+k,bas(akar[(k//4)%len(akar)],.8),.45,0))
+        for b in range(8):
+            for x in tabuh[0]: p.append((o+b*4+x,dung(165,80),.5,.1))
+            for x in tabuh[1]: p.append((o+b*4+x,tak(),.26,-.2))
+        for x in range(0,32,gongan): jalur(p,'gong',[(akar[0],4)],bpm,o+x,0,.6)
+    return g
+def pulau(nama,bpm,skala,A,B,ir,a1,a2,a3): kota(nama,bpm,skala,pas(A),pas(B),[('A',[(a1,0)],ir),('A',[(a2,0),(a1,0)],ir),('B',[(a2,0)],ir),('A',[(a3,0),(a1,0)],ir)])
+# Jawa: slendro lincah gaya lancaran
+pulau('jawa',116,[62,64.4,66.8,69.2,71.6,74,76.4,78.8,81.2,83.6,86],
+ "3 5 3 2 3:.5 5:.5 6 5:2 6 7 6 5 3 2 3:2 5 6 5 3 2 3:.5 2:.5 1:2 2 3 5 3 2 1 0",
+ "7 8 7 6 7:.5 6:.5 5 6:2 8 7 6 5 6 7 5:2 6 5 3 5 6:.5 5:.5 3 2:2 3 5 3 2 1 2 0",
+ iring('pencon',[62,69.2,74,69.2,64.4,71.6,76.4,71.6],[38,45,38,43],([0,1.5,2],[1,2.5,3,3.5])),'saron','gesek','suling')
+# Kalimantan: petikan ala sape, pentatonik mayor
+pulau('kalimantan',100,[62,64,66,69,71,74,76,78,81,83,86],
+ "5 4:.5 5:.5 7 5 4 3 2:2 3 4:.5 3:.5 5 4 3 2 0:2 2 3 4 5 7 6:.5 5:.5 4:2 5 4 3 2 1 2 0",
+ "8 7:.5 8:.5 9 8 7 5 7:2 6 7:.5 6:.5 5 4 5 6 5:2 7 5 4 3 4 5:.5 4:.5 2:2 3 4 5 3 2 1 0",
+ iring('petik',[62,69,74,69,66,69,71,69],[38,38,43,45],([0,2],[1.5,3.5])),'petik','suling','gesek')
+# Sulawesi: kolintang, riang, diatonis
+pulau('sulawesi',120,[60,62,64,65,67,69,71,72,74,76,77,79,81],
+ "4:.5 5:.5 7 9 8:.5 7:.5 8 6 4:2 8:.5 9:.5 10 8 6 9:.5 8:.5 7:3 9 9:.5 8:.5 7 5 8 8:.5 7:.5 6 4 7 6 5 8 7",
+ "9:.5 10:.5 11 9 7 10:.5 9:.5 8:3 8:.5 9:.5 10 8 6 9:.5 8:.5 7:3 5 7 9 7 6 8 10 8 9 8 6 7",
+ iring('bilah',[60,67,72,76,59,67,71,74],[36,36,43,43],([0,1.5,2.5],[1,3])),'bilah','suling','petik')
+# Bali-Nusa Tenggara: pelog selisir, imbal cepat
+pulau('balinusra',126,[61,62,64,68,69,73,74,76,80,81,85],
+ "5:.5 6:.5 5 4 3 5:.5 4:.5 3 2:2 3 4 5 6:.5 5:.5 4 3 5:2 7 6 5 4 5:.5 6:.5 5 3:2 4 3 2 1 2 3 0",
+ "8 7:.5 8:.5 9 8 7 6 5:2 6 7 8 7:.5 6:.5 5 4 3:2 5 6 7 5 4 5:.5 4:.5 3:2 2 3 4 2 1 2 0",
+ iring('saron',[73,76,73,74,80,76,74,73],[37,37,40,44],([0,.75,2],[1,1.75,3,3.75]),8,0,.3),'saron','petik','suling')
+# Maluku-Papua: tifa dan suling, mayor ceria
+pulau('malukupapua',112,[60,62,64,65,67,69,71,72,74,76,77,79,81],
+ "4 7:.5 7:.5 9 7 8:.5 7:.5 5 4:2 5 7 5 4 2 4 1:2 4 7:.5 7:.5 9 11 10:.5 9:.5 8 5:2 8 7:.5 6:.5 5 6 8 6 7",
+ "11 11:.5 9:.5 7 9 10 8 5:2 8 8:.5 9:.5 10 8 9:.5 8:.5 7 9:2 11 9 7 5 10 9 8:2 6 8 6 4 5 6 7",
+ iring('petik',[60,64,67,64,65,69,67,62],[36,41,43,36],([0,.5,1.5,2,3],[1,2.5,3.5])),'suling','petik','bilah')
 # --- musik menu
 M1=[(76,1.5),(79,.5),(81,1),(79,1),(76,3),(_,1),(74,1.5),(76,.5),(79,1),(76,1),(74,3),(_,1)]
 M2=[(76,1.5),(79,.5),(84,1),(81,1),(79,3),(_,1),(77,1),(76,1),(74,1),(71,1),(72,3),(_,1)]

@@ -119,7 +119,7 @@ func _teks(huruf: Font, r: Rect2, teks: String, uk: int, w: Color) -> void:
 	draw_multiline_string(huruf, Vector2(r.position.x, r.position.y + (r.size.y - tinggi) / 2 + huruf.get_ascent(uk)), teks, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, uk, -1, w)
 
 static func nama_pendek(q: Dictionary) -> String:
-	return q.nama.replace("Stasiun ", "").replace(" Paman Haji", "")
+	return q.nama.replace("Stasiun ", "").replace("Pelabuhan ", "").replace("Bandara ", "").replace("Terminal ", "").replace(" Paman Haji", "")
 
 func _petak(i: int) -> void:
 	var q: Dictionary = m.peta.petak[i]
