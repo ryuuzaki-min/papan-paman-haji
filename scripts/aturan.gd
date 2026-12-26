@@ -14,7 +14,7 @@ const T := [
 ["KPR", "Muncul saat kamu berhenti di tanah sendiri yang kosong. Satu rumah langsung berdiri walau paketnya belum lengkap."],
 ["Naik jabatan dan PHK", "Naik jabatan menambah gaji 5% sampai 30%, paling tinggi tiga kali gaji awal. Kena PHK: tidak gajian. Tiap lewat Start, coba dadu kembar, bayar denda, atau pakai kartu. Gaji mulai lagi dari awal."],
 ["Mutasi", "Pindah ke wilayah lain. Kalau melewati Start, gaji dobel."],
-["Penjara", "Keluar dengan dadu kembar, bayar denda (Rp500.000; di Banjar Raya Rp50.000), atau kartu. Kesempatan ketiga gagal: wajib bayar. Sewa tetap masuk."],
+["Penjara", "Keluar dengan dadu kembar, bayar denda (Rp500.000; di Solo Rp250.000, di Banjar Raya Rp50.000), atau kartu. Kesempatan ketiga gagal: wajib bayar. Sewa tetap masuk."],
 ["Lapor Pajak", "Bayar PPh 5% sampai 35% dari uang tunai dan PPN 12% dari nilai bangunan. Lalu putar roda: Lebih Bayar 5, 10, atau 15% dari total aset, Kurang Bayar 5, 10, atau 15%, atau Restitusi 50%."],
 ["Berkah Paman", "Putar roda. Dapat dari isi brankas: Warisan 100%, Pasar Rakyat 50%, Proyek 25%, THR 10%. Atau bayar dari gajimu saat itu: Biaya Kampanye 50%, Ganti Rugi Horeg 100%, Ganti Kerugian Bantuan 150%. Kena PHK tetap dihitung dari gaji terakhir."],
 ["Brankas Paman", "Awalnya berisi satu kali gaji awal. Bertambah dari Kurang Bayar pajak, tebusan penjara, dan semua yang dibayar di roda Berkah Paman."],

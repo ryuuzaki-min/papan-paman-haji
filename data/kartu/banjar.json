@@ -1,0 +1,616 @@
+{
+ "proyek": {
+  "nama": "Proyek Paman Haji",
+  "untung": [
+   {
+    "t": "Tender Satu Peserta",
+    "x": "Kamu menang tender. Pesertanya cuma kamu, jurinya juga kenal kamu.",
+    "e": [
+     [
+      "uang",
+      60
+     ]
+    ]
+   },
+   {
+    "t": "Pengeruk Sungai Abadi",
+    "x": "Sungai yang baru dikeruk dangkal lagi. Kamu yang punya kapal keruknya.",
+    "e": [
+     [
+      "uang",
+      40
+     ]
+    ]
+   },
+   {
+    "t": "Seminar Sungai",
+    "x": "Seminar pelestarian sungai digelar di hotel. Kamu yang antar wadai empat puluh satu macam.",
+    "e": [
+     [
+      "uang",
+      30
+     ]
+    ]
+   },
+   {
+    "t": "Ganti Untung",
+    "x": "Tanah warisan kai kena jalan baru. Kali ini beneran ganti untung!",
+    "e": [
+     [
+      "uang",
+      200
+     ]
+    ]
+   },
+   {
+    "t": "Orang Dalam",
+    "x": "Ada kenalan di dalam. Simpan kartu ini untuk bebas dari penjara, bisa juga dijual.",
+    "e": [
+     [
+      "bebas"
+     ]
+    ]
+   },
+   {
+    "t": "Promosi Kilat",
+    "x": "Baru sebulan kerja sudah naik jabatan. Kebetulan sekali, ya?",
+    "e": [
+     [
+      "naik"
+     ]
+    ]
+   },
+   {
+    "t": "Pemandu Pasar Terapung",
+    "x": "Rombongan tamu minta diantar ke pasar terapung. Kamu yang punya klotoknya.",
+    "e": [
+     [
+      "uang",
+      25
+     ]
+    ]
+   },
+   {
+    "t": "Aplikasi Banjir",
+    "x": "Bikin aplikasi pemantau banjir. Airnya naik duluan, honormu tetap cair.",
+    "e": [
+     [
+      "uang",
+      35
+     ]
+    ]
+   },
+   {
+    "t": "Juara Sasirangan",
+    "x": "Motif sasirangan rancanganmu menang lomba dan diborong panitia.",
+    "e": [
+     [
+      "uang",
+      75
+     ]
+    ]
+   },
+   {
+    "t": "Patungan Akhir Tahun",
+    "x": "Anggaran harus habis sebelum Desember. Semua pemain patungan jasa konsultanmu.",
+    "e": [
+     [
+      "terima_semua",
+      10
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Siring Mangkrak",
+    "x": "Proyek siring berhenti di tiang pertama. Modalmu ikut hanyut.",
+    "e": [
+     [
+      "uang",
+      -60
+     ]
+    ]
+   },
+   {
+    "t": "Operasi Dadakan",
+    "x": "Ada koper yang tidak bisa kamu jelaskan. Langsung masuk penjara, tidak lewat Start.",
+    "e": [
+     [
+      "penjara"
+     ]
+    ]
+   },
+   {
+    "t": "Penggusuran Bantaran",
+    "x": "Satu rumahmu kena penataan bantaran sungai. Gantinya cukup buat sepiring lontong.",
+    "e": [
+     [
+      "gusur",
+      10
+     ]
+    ]
+   },
+   {
+    "t": "Titian Ambruk",
+    "x": "Titian kayu yang kamu bangun ambruk sebelum gunting pita. Bayar perbaikan.",
+    "e": [
+     [
+      "uang",
+      -75
+     ]
+    ]
+   },
+   {
+    "t": "Uang Rokok Berjemaah",
+    "x": "Semua yang lewat meja minta uang rokok. Padahal tidak ada yang merokok.",
+    "e": [
+     [
+      "uang",
+      -30
+     ]
+    ]
+   },
+   {
+    "t": "Audit Mendadak",
+    "x": "Auditor datang tanpa kabar. Pemain paling kaya membayar denda 15% dari uang tunainya.",
+    "e": [
+     [
+      "audit",
+      15
+     ]
+    ]
+   },
+   {
+    "t": "Salah Ketik Angka Nol",
+    "x": "Kelebihan satu angka nol di kontrak. Selisihnya kamu yang tanggung.",
+    "e": [
+     [
+      "uang",
+      -200
+     ]
+    ]
+   },
+   {
+    "t": "Jalan Ambles Lagi",
+    "x": "Jalan di tanah rawa ditambal, ambles, ditambal lagi. Bayar 5% gaji tiap bangunanmu.",
+    "e": [
+     [
+      "per_bangunan",
+      -5
+     ]
+    ]
+   },
+   {
+    "t": "Izin Lima Loket",
+    "x": "Izin usaha harus lewat lima loket. Loket kelima sedang istirahat sejak pagi.",
+    "e": [
+     [
+      "uang",
+      -25
+     ]
+    ]
+   },
+   {
+    "t": "Peresmian Meriah",
+    "x": "Yang diresmikan cuma satu dermaga kecil, panggungnya sebesar kapal. Kamu panitianya.",
+    "e": [
+     [
+      "uang",
+      -40
+     ]
+    ]
+   }
+  ]
+ },
+ "brankas": {
+  "nama": "Brankas Paman Haji",
+  "untung": [
+   {
+    "t": "Bansos Musiman",
+    "x": "Bansos turun deras menjelang pemilihan. Setelah itu kemarau panjang.",
+    "e": [
+     [
+      "uang",
+      20
+     ]
+    ]
+   },
+   {
+    "t": "Lebih Bayar Pajak",
+    "x": "Kelebihan pajakmu kembali! Kamu sampai mencubit pipi sendiri.",
+    "e": [
+     [
+      "uang",
+      35
+     ]
+    ]
+   },
+   {
+    "t": "THR Penuh",
+    "x": "THR cair penuh dan tepat waktu. Ini bukan mimpi.",
+    "e": [
+     [
+      "uang",
+      100
+     ]
+    ]
+   },
+   {
+    "t": "LPG Harga Normal",
+    "x": "Kamu dapat gas melon dengan harga resmi. Peristiwa langka, tolong difoto.",
+    "e": [
+     [
+      "uang",
+      20
+     ]
+    ]
+   },
+   {
+    "t": "Viralkan Dulu",
+    "x": "Laporanmu baru ditangani setelah viral. Simpan kartu ini untuk bebas dari penjara, bisa juga dijual.",
+    "e": [
+     [
+      "bebas"
+     ]
+    ]
+   },
+   {
+    "t": "SK Turun",
+    "x": "SK kenaikan jabatan yang hilang tiga tahun ketemu di bawah galon. Gajimu naik!",
+    "e": [
+     [
+      "naik"
+     ]
+    ]
+   },
+   {
+    "t": "Beasiswa Anak",
+    "x": "Anakmu dapat beasiswa karena pintar, bukan karena titipan.",
+    "e": [
+     [
+      "uang",
+      30
+     ]
+    ]
+   },
+   {
+    "t": "Arisan Acil-acil",
+    "x": "Kocokan arisan acil pasar jatuh ke kamu. Tiap pemain setor.",
+    "e": [
+     [
+      "terima_semua",
+      5
+     ]
+    ]
+   },
+   {
+    "t": "Koperasi Sehat",
+    "x": "Koperasi warga membagi keuntungan. Ketuanya masih ada di tempat.",
+    "e": [
+     [
+      "uang",
+      15
+     ]
+    ]
+   },
+   {
+    "t": "Temuan Galuh",
+    "x": "Dapat intan kecil pas bantu mendulang. Kada nyangka!",
+    "e": [
+     [
+      "uang",
+      12
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Amplop Bausung",
+    "x": "Lima pengantin bausung dalam sehari. Amplopnya jangan kosong.",
+    "e": [
+     [
+      "uang",
+      -15
+     ]
+    ]
+   },
+   {
+    "t": "Judi Online",
+    "x": "Awalnya dikasih menang, ujungnya saldo hilang. Bandar tidak pernah kalah. Jangan dicoba di dunia nyata!",
+    "e": [
+     [
+      "uang",
+      -100
+     ]
+    ]
+   },
+   {
+    "t": "Pinjol Pakai KTP-mu",
+    "x": "Uang masuk dari pinjol yang tidak kamu ajukan. Lumayan, tapi tagihannya datang lima kali tiap lewat Start.",
+    "e": [
+     [
+      "pinjol",
+      100,
+      30,
+      5
+     ]
+    ]
+   },
+   {
+    "t": "Uang Kuliah Naik",
+    "x": "Uang kuliah naik lagi. Fasilitas barunya: satu dispenser.",
+    "e": [
+     [
+      "uang",
+      -50
+     ]
+    ]
+   },
+   {
+    "t": "Iuran Sukarela Wajib",
+    "x": "Iurannya sukarela, tapi nominalnya ditentukan dan namamu ditempel di papan.",
+    "e": [
+     [
+      "uang",
+      -10
+     ]
+    ]
+   },
+   {
+    "t": "Biaya Admin",
+    "x": "Biaya admin untuk mengecek biaya admin. Saldo bulan ini pamit.",
+    "e": [
+     [
+      "uang",
+      -12
+     ]
+    ]
+   },
+   {
+    "t": "Data Bocor",
+    "x": "Datamu bocor. Mendadak kamu berlangganan 14 layanan yang tidak kamu kenal.",
+    "e": [
+     [
+      "uang",
+      -20
+     ]
+    ]
+   },
+   {
+    "t": "Batu Kada Asli",
+    "x": "Beli intan murah dari orang di parkiran. Ternyata kaca botol.",
+    "e": [
+     [
+      "uang",
+      -40
+     ]
+    ]
+   },
+   {
+    "t": "Uang Seragam",
+    "x": "Sekolahnya gratis. Seragam, buku, dan sumbangannya tidak.",
+    "e": [
+     [
+      "uang",
+      -18
+     ]
+    ]
+   },
+   {
+    "t": "Traktir Soto Banjar",
+    "x": "Pian ketahuan ulang tahun. Traktir soto semua pemain.",
+    "e": [
+     [
+      "bayar_semua",
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ "jalanan": {
+  "nama": "Nasib Jalanan",
+  "untung": [
+   {
+    "t": "Borongan Nasi Kuning",
+    "x": "Pesanan 200 bungkus nasi kuning haruan lunas di muka. Bujur!",
+    "e": [
+     [
+      "uang",
+      20
+     ]
+    ]
+   },
+   {
+    "t": "Wadaimu Viral",
+    "x": "Bingka buatanmu diulas food vlogger. Antreannya sampai seberang sungai.",
+    "e": [
+     [
+      "uang",
+      40
+     ]
+    ]
+   },
+   {
+    "t": "Harta Karun Tapih",
+    "x": "Ketemu uang terselip di lipatan sarung.",
+    "e": [
+     [
+      "uang",
+      2
+     ]
+    ]
+   },
+   {
+    "t": "Ojek Klotok",
+    "x": "Jalan tergenang, klotokmu laris jadi ojek.",
+    "e": [
+     [
+      "uang",
+      8
+     ]
+    ]
+   },
+   {
+    "t": "Berkat Selamatan",
+    "x": "Pulang selamatan bawa berkat lengkap: nasi, lauk, dan kabar kampung.",
+    "e": [
+     [
+      "uang",
+      5
+     ]
+    ]
+   },
+   {
+    "t": "Dilirik Bos",
+    "x": "Bos memuji pantunmu di acara kantor. Besoknya kamu naik jabatan.",
+    "e": [
+     [
+      "naik"
+     ]
+    ]
+   },
+   {
+    "t": "Tukang Parkir Jujur",
+    "x": "Tukang parkir mengembalikan uangmu karena tidak jadi parkir. Kamu terharu.",
+    "e": [
+     [
+      "uang",
+      3
+     ]
+    ]
+   },
+   {
+    "t": "Mutasi ke Wilayah Baru",
+    "x": "SK mutasi keluar. Kamu pindah ke wilayah lain, dan gaji dobel kalau melewati Start!",
+    "e": [
+     [
+      "mutasi"
+     ]
+    ]
+   },
+   {
+    "t": "Panting Dadakan",
+    "x": "Iseng main panting di tepi siring, orang berkerumun. Semua pemain ikut nyawer.",
+    "e": [
+     [
+      "terima_semua",
+      3
+     ]
+    ]
+   },
+   {
+    "t": "Cincin Akik Lawas",
+    "x": "Akik lawas peninggalan kai ternyata dicari kolektor.",
+    "e": [
+     [
+      "uang",
+      18
+     ]
+    ]
+   }
+  ],
+  "rugi": [
+   {
+    "t": "Parkir Liar",
+    "x": "Datang tidak ada orang, pulang tiba-tiba ada peluit.",
+    "e": [
+     [
+      "uang",
+      -2
+     ]
+    ]
+   },
+   {
+    "t": "Listrik Byarpet",
+    "x": "Listrik padam, air ikut mati. Beli lilin dan galon.",
+    "e": [
+     [
+      "uang",
+      -10
+     ]
+    ]
+   },
+   {
+    "t": "Jalan Berlubang",
+    "x": "Ban bocor kena lubang. Lubangnya sudah ulang tahun ketiga.",
+    "e": [
+     [
+      "uang",
+      -6
+     ]
+    ]
+   },
+   {
+    "t": "Banjir Rob",
+    "x": "Air pasang masuk rumah. Kasur dan motor minta diselamatkan.",
+    "e": [
+     [
+      "uang",
+      -20
+     ]
+    ]
+   },
+   {
+    "t": "PHK",
+    "x": "Perusahaan melakukan efisiensi. Yang diefisienkan: kamu. Gaji berhenti sampai dapat kerja lagi.",
+    "e": [
+     [
+      "phk"
+     ]
+    ]
+   },
+   {
+    "t": "Kabut Asap",
+    "x": "Asap tebal. Jemuranmu wangi sangit dan kamu borong masker.",
+    "e": [
+     [
+      "uang",
+      -8
+     ]
+    ]
+   },
+   {
+    "t": "Mutasi Dadakan",
+    "x": "Kamu dimutasi karena terlalu banyak bertanya. Gaji dobel kalau melewati Start.",
+    "e": [
+     [
+      "mutasi"
+     ]
+    ]
+   },
+   {
+    "t": "Tilang Kamera",
+    "x": "Fotomu di lampu merah bagus sekali. Sayang ada tagihannya.",
+    "e": [
+     [
+      "uang",
+      -15
+     ]
+    ]
+   },
+   {
+    "t": "Antre Solar",
+    "x": "Antre solar setengah hari, orderan hari ini lewat.",
+    "e": [
+     [
+      "uang",
+      -5
+     ]
+    ]
+   },
+   {
+    "t": "Kabel Semrawut",
+    "x": "Kabel jalanan menyangkut di atap mobilmu. Tidak ada yang mengaku punya kabel itu.",
+    "e": [
+     [
+      "uang",
+      -40
+     ]
+    ]
+   }
+  ]
+ }
+}

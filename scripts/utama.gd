@@ -77,7 +77,7 @@ func menu() -> void:
 	Suara.lagu("musik_menu")
 	var k := _ganti("Menu")
 	_judul(k, "PAPAN\nPAMAN HAJI", 176, Gaya.EMAS)
-	k.add_child(Gaya.label("Jakarta · Bandung · Banjar Raya", 46, Gaya.KRIM, Gaya.judul(), true))
+	k.add_child(Gaya.label("Jakarta · Bandung\nBanjar Raya · Solo", 46, Gaya.KRIM, Gaya.judul(), true))
 	var f := Gaya.foto("paman_senyum", Vector2(0, 500))
 	f.size_flags_vertical = SIZE_EXPAND_FILL
 	k.add_child(f)
@@ -147,9 +147,9 @@ func persiapan() -> void:
 	isi.size_flags_horizontal = SIZE_EXPAND_FILL
 	isi.add_theme_constant_override("separation", 26)
 	g.add_child(isi)
-	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar"]: pilihan["peta"] = "jakarta"
+	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar", "solo"]: pilihan["peta"] = "jakarta"
 	var umr: float = Mesin.baca_json("res://data/peta/%s.json" % pilihan.peta).umr
-	_pilih(isi, "Papan (kota lain menyusul)", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "s", 1]], "peta")
+	_pilih(isi, "Papan", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "solo"]], "peta")
 	_pilih(isi, "Jumlah pemain", range(2, 7).map(func(x): return [str(x), x]), "jumlah")
 	_pilih(isi, "Pemain manusia (sisanya bot)", range(1, pilihan.jumlah + 1).map(func(x): return [str(x), x]), "manusia")
 	for i in pilihan.manusia:

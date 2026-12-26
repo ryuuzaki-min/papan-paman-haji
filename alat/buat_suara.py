@@ -62,12 +62,106 @@ def lagu(bpm,akor,melodi,gaya):
             x+=d
     return campur(p,len(akor),bpm)
 _=0
-# --- musik permainan
-A1=[(79,.5),(81,.5),(84,1),(81,.5),(79,.5),(76,1),(74,.5),(76,.5),(79,1),(76,2),(72,.5),(74,.5),(76,1),(79,.5),(81,.5),(79,1),(76,.5),(74,.5),(72,1),(74,2)]
-A2=[(79,.5),(81,.5),(84,1),(86,.5),(84,.5),(81,1),(79,.5),(81,.5),(84,1),(79,2),(76,.5),(79,.5),(81,1),(79,.5),(76,.5),(74,1),(72,1),(74,.5),(76,.5),(72,2)]
-B1=[(69,.5),(72,.5),(76,.5),(72,.5),(69,1),(_,1),(67,.5),(71,.5),(74,.5),(71,.5),(67,1),(_,1),(65,.5),(69,.5),(72,.5),(69,.5),(77,.5),(76,.5),(72,1),(74,.5),(71,.5),(67,.5),(71,.5),(74,1),(_,1)]
-gm=['C','Am','F','G','C','Am','G','C']
-tulis('musik_main',lagu(112,gm+gm+['Am','Em','F','G']*2+gm,[(0,'g',A1),(16,'g',A2),(32,'s',[(m-0 if m else 0,d) for m,d in A1]),(48,'s',A2),(64,'g',[(m+12 if m else 0,d) for m,d in B1]),(80,'s',[(m+12 if m else 0,d) for m,d in B1]),(96,'s',A1),(96,'g',A1),(112,'s',A2),(112,'g',A2)],'koplo'),'2')
+# --- musik permainan, satu per kota (gubahan asli, warna bunyinya saja yang meniru)
+def bilah(m,d):                      # gambang: bilah kayu, pendek dan renyah
+    t=t_(d);return sum(a*np.sin(2*np.pi*f(m)*r*t)*np.exp(-t*q) for r,a,q in((1,1,9),(3.9,.3,22),(9.2,.08,40)))*np.minimum(1,t/.001)*.7
+def pencon(m,d):                     # bonang/kromong: pencon logam
+    t=t_(d);return sum(a*np.sin(2*np.pi*f(m)*r*t)*np.exp(-t*q) for r,a,q in((1,1,2.6),(1.5,.25,5),(2.01,.3,4),(3.02,.12,8)))*np.minimum(1,t/.004)*.5
+def gesek(m,d):                      # tehyan/biola
+    t=t_(d);v=1+.012*np.sin(2*np.pi*6*t)*np.minimum(1,t/.2);ph=2*np.pi*np.cumsum(f(m)*v)/SR
+    e=np.minimum(1,t/.08)*np.minimum(1,(d-t)/.09).clip(0)
+    return sum(np.sin(k*ph)/k**1.3 for k in range(1,9))*e*.36
+def angklung(m,d):                   # tabung bambu digetarkan
+    t=t_(d);g=.55+.45*np.abs(np.sin(2*np.pi*7.5*t))**3
+    s=np.sin(2*np.pi*f(m)*t)+.5*np.sin(2*np.pi*f(m+12)*t)+.12*np.sin(2*np.pi*f(m)*3.1*t)
+    return s*g*np.minimum(1,t/.03)*np.minimum(1,(d-t)/.12).clip(0)*.4
+def gong(m,d=3.5):
+    t=t_(d);return sum(a*np.sin(2*np.pi*f(m)*r*t)*np.exp(-t*q) for r,a,q in((1,1,.8),(1.008,.8,.8),(2.0,.3,1.6),(2.8,.15,3)))*np.minimum(1,t/.02)*np.minimum(1,(d-t)/.3).clip(0)*.45
+ALAT={'bilah':(bilah,.45,-.35),'pencon':(pencon,.40,.3),'gesek':(gesek,.34,.1),'angklung':(angklung,.38,-.2),'suling':(suling,.40,.12),'saron':(saron,.38,-.25),'petik':(lambda m,d:petik(m,max(d,.5),.75),.55,.25),'gong':(gong,.55,0)}
+def jalur(p,alat,seq,bpm,mulai=0,oktaf=0,keras=1.0):
+    fn,g,pan=ALAT[alat];x=mulai
+    for m,d in seq:
+        if m: p.append((x,fn(m+oktaf,max(.18,d*60/bpm*(1.0 if alat in('gesek','suling','angklung') else 2.2))),g*keras,pan))
+        x+=d
+def urai(teks,skala):                # "1 3 5:2 . 6:.5" -> (nada,ketuk)
+    o=[]
+    for w in teks.split():
+        n,_,d=w.partition(':');d=float(d or 1)
+        o.append((0 if n=='.' else skala[int(n)],d))
+    return o
+def kota(nama,bpm,skala,A,B,susun):
+    A,B=urai(A,skala),urai(B,skala)
+    for x in(A,B): assert abs(sum(d for _,d in x)-32)<1e-6,(nama,sum(d for _,d in x))
+    p=[]
+    for blok,(lag,mel,iring) in enumerate(susun):
+        o=blok*32;seq=A if lag=='A' else B
+        for alat,oktaf in mel: jalur(p,alat,seq,bpm,o,oktaf)
+        iring(p,o,seq,bpm)
+    tulis('musik_'+nama,campur(p,len(susun)*8,bpm),'2')
+def nada_pada(seq,k):
+    x=0
+    for m,d in seq:
+        if x<=k<x+d and m: return m
+        x+=d
+    return 0
+# Jakarta: gaya gambang kromong, pentatonik riang, gambang mengisi rapat, kromong di ketukan lemah
+def ir_jkt(p,o,seq,bpm):
+    S=[60,62,64,67,69,72,74,76]
+    for k in range(32):
+        m=nada_pada(seq,k) or 72;i=min(range(8),key=lambda j:abs(S[j]-(m-12)))
+        jalur(p,'bilah',[(S[i],.5),(S[(i+2)%8],.25),(S[(i+1)%8],.25)],bpm,o+k,0,.55)
+        jalur(p,'pencon',[(S[(i+4)%8],1)],bpm,o+k+.5,0,.32)
+        p.append((o+k,dung(160,75),.5 if k%2==0 else .3,.1));p.append((o+k+.5,tak(),.24,-.2));
+        if k%4==3: p.append((o+k+.75,tak(),.3,-.2))
+        p.append((o+k+.5,cik(),.4,.35))
+        if k%4==0: p.append((o+k,bas(36 if k%8<4 else 43,.6),.45,0))
+    jalur(p,'gong',[(36,8)]*4,bpm,o,0,.8)
+kota('jakarta',116,[60,62,64,67,69,72,74,76,79,81,84],
+ "5 6 7:.5 6:.5 5 3 5 6:2 8 7:.5 6:.5 5 3 4:.5 5:.5 3 5:2 7 8 9:.5 8:.5 7 6 5 7:2 5:.5 6:.5 7 6:.5 5:.5 3 4 3 5:2",
+ "10 9:.5 8:.5 9 7 8 7:.5 6:.5 7:2 9 8:.5 7:.5 8 6 7 6:.5 5:.5 6:2 8 7:.5 6:.5 7 5 6 5:.5 4:.5 5:2 3 4 5 6 7 6 5:2",
+ [('A',[('pencon',0)],ir_jkt),('A',[('gesek',0)],ir_jkt),('B',[('gesek',0),('bilah',0)],ir_jkt),('A',[('suling',0),('pencon',0)],ir_jkt)])
+# Bandung: angklung dan suling, tangga nada degung (mi na ti la da), santai dan sejuk
+def ir_bdg(p,o,seq,bpm):
+    pola=[64,71,72,76,72,71,65,71]
+    for k in range(32):
+        jalur(p,'petik',[(pola[(2*k)%8],.5),(pola[(2*k+1)%8],.5)],bpm,o+k,-12,.45)
+        if k%2==0: p.append((o+k,dung(125,80,.22),.35,.05))
+        if k%4==3: p.append((o+k+.5,tak(),.2,-.3))
+        if k%8==0: jalur(p,'angklung',[(52 if k%16==0 else 53,4)],bpm,o+k,0,.55)
+    jalur(p,'gong',[(40,16)]*2,bpm,o,0,.75)
+kota('bandung',92,[64,65,69,71,72,76,77,81,83,84,88],
+ "5:2 4 3 5:2 3 2 3 4 5 4 3:4 2 3 4 5 6:2 5 4 3:2 2 1 0:4",
+ "7 8 9:2 8 7 5:2 6 7 8 6 5:4 7 6 5 4 3 4 5:2 4 3 2 1 0:4",
+ [('A',[('angklung',0)],ir_bdg),('A',[('suling',0)],ir_bdg),('B',[('angklung',0)],ir_bdg),('A',[('suling',0),('angklung',-12)],ir_bdg)])
+# Banjar Raya: panting (petikan), biola, babun; rentak japin Melayu
+def ir_bjr(p,o,seq,bpm):
+    akor=[(45,(57,60,64)),(45,(57,60,64)),(50,(57,62,65)),(45,(57,60,64)),(40,(56,59,64)),(45,(57,60,64)),(40,(56,59,64)),(45,(57,60,64))]
+    for bar,(r,tr) in enumerate(akor):
+        b=o+bar*4
+        for x,i in((0,0),(.75,1),(1.5,2),(2,1),(2.5,2),(3,0),(3.5,1)): p.append((b+x,petik(tr[i],.45,.7),.38,-.4))
+        for x,m in((0,r),(1.5,r+7),(2,r),(3,r+7)): p.append((b+x,bas(m,.4),.42,0))
+        for x in(0,1.5,2): p.append((b+x,dung(170,90),.55,.1))
+        for x in(.75,1,2.75,3,3.5): p.append((b+x,tak(),.28,-.2))
+    jalur(p,'gong',[(33,8)]*4,bpm,o,0,.7)
+kota('banjar',104,[64,68,69,71,72,74,76,77,79,81,83],
+ "2:.75 3:.25 4 6 4 3:.5 4:.5 3 2:2 5:.75 6:.25 7 6 5 6:2 4:2 3 4:.5 3:.5 1 3 0:2 4 3:.5 2:.5 1 3 2:6",
+ "9 8:.5 7:.5 6 7 6:2 4 6 5 7 9 7 6:4 3:.75 4:.25 5 3 1 4:2 3 2 1 3 4 3 2:4",
+ [('A',[('petik',0)],ir_bjr),('A',[('gesek',0),('petik',0)],ir_bjr),('B',[('gesek',0)],ir_bjr),('A',[('suling',0),('petik',0)],ir_bjr)])
+# Solo: gamelan, slendro, balungan tenang, peking/bonang berlipat, gong di ujung gongan
+SL=[0,2.4,4.8,7.2,9.6]
+def ir_slo(p,o,seq,bpm):
+    for k in range(32):
+        m=nada_pada(seq,k) or nada_pada(seq,k-1) or 62
+        jalur(p,'pencon',[(m,.5),(m+(2.4 if k%2 else 4.8),.5)],bpm,o+k+.25,12,.34)
+        if k%4==3: p.append((o+k,pencon(m-12,1.6),.34,.45))
+        if k%2==0: p.append((o+k,dung(135,82,.25),.3,.05))
+        if k%4==1: p.append((o+k+.5,tak(),.16,-.2))
+    for x in(15,31): p.append((o+x,gong(38,4),.62 if x==31 else .42,0))
+slen=[62+x for x in SL]+[74+x for x in SL]+[86]
+kota('solo',84,slen,
+ "1 2 1 0 1 2 3 2 5 3 2 1 2 1 0:2 . 3 4 5 4 3 2 3 1 2 3 2 1 2 0:2 .:0",
+ "5 6 5 3 5 6 7 6 8 7 6 5 6 5 3:2 . 6 5 3 2 3 5 6 5 3 2 1 2 1 0:2 .:0",
+ [('A',[('saron',0)],ir_slo),('B',[('saron',0)],ir_slo),('A',[('saron',0),('suling',12)],ir_slo),('B',[('saron',0),('gesek',0)],ir_slo)])
 # --- musik menu
 M1=[(76,1.5),(79,.5),(81,1),(79,1),(76,3),(_,1),(74,1.5),(76,.5),(79,1),(76,1),(74,3),(_,1)]
 M2=[(76,1.5),(79,.5),(84,1),(81,1),(79,3),(_,1),(77,1),(76,1),(74,1),(71,1),(72,3),(_,1)]

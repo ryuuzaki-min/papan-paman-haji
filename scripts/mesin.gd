@@ -70,7 +70,7 @@ func liburan_kali() -> int:
 
 func _muat_data(nama_peta: String) -> void:
 	peta = baca_json("res://data/peta/%s.json" % nama_peta)
-	kartu = baca_json("res://data/kartu.json")
+	kartu = baca_json("res://data/kartu/%s.json" % nama_peta)
 	iklan = baca_json("res://data/pinjaman.json")
 	for p in peta.petak:
 		if p.has("harga"):

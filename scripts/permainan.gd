@@ -36,7 +36,7 @@ func mulai(mesin: Mesin) -> void:
 	_atur_letak()
 	papan.siapkan(m)
 	segarkan()
-	Suara.lagu("musik_main")
+	Suara.lagu("musik_" + m.s.peta)
 	_putaran()
 
 static func ada_simpanan() -> bool:
