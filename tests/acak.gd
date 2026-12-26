@@ -8,8 +8,8 @@ func _init() -> void:
 		r.seed = g
 		var m := Mesin.new()
 		var pm := []
-		for i in r.randi_range(2, 6): pm.append({"nama": "P%d" % i})
-		m.mulai({"peta": ["jakarta", "bandung", "banjar", "solo", "sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua"][int(g / 3) % 10], "pemain": pm, "modal": 0, "tingkat": ["santai", "normal", "kejam"][g % 3], "menit": [0, 30][g % 2], "benih": g})
+		for i in r.randi_range(2, 6): pm.append({"nama": "P%d" % i, "kerja": ["pns", "wira"][(i + g) % 2]})
+		m.mulai({"peta": ["jakarta", "bandung", "banjar", "solo", "sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua", "nusantara"][int(g / 3) % 11], "pemain": pm, "modal": 0, "tingkat": ["santai", "normal", "kejam"][g % 3], "menit": [0, 30][g % 2], "benih": g})
 		for l in 6000:
 			if m.s.selesai: break
 			m.s.waktu += 0.5

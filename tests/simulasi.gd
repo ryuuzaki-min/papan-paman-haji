@@ -10,6 +10,9 @@ func _init() -> void:
 	var batas := int(a[3]) if a.size() > 3 else 400
 	var modal := int(a[4]) if a.size() > 4 else 10000000
 	var peta: String = a[5] if a.size() > 5 else "jakarta"
+	var mode: String = a[6] if a.size() > 6 else "campur"
+	var modal_wira := int(a[7]) if a.size() > 7 else 10000000
+	var menang := {}
 	var giliran := []
 	var tamat := 0
 	var gaya := [0, 0, 0]
@@ -24,8 +27,8 @@ func _init() -> void:
 		var m := Mesin.new()
 		var pm := []
 		for i in np:
-			pm.append({"nama": "Bot%d" % i, "bot": true})
-		m.mulai({"peta": peta, "pemain": pm, "modal": modal, "tingkat": tingkat, "menit": 0, "benih": g + 1})
+			pm.append({"nama": "Bot%d" % i, "bot": true, "kerja": ["pns", "wira"][(i + g) % 2] if mode == "campur" else mode})
+		m.mulai({"peta": peta, "pemain": pm, "modal": modal, "tingkat": tingkat, "menit": 0, "benih": g + 1, "modal_wira": modal_wira})
 		var langkah := 0
 		var pert := -1
 		while not m.s.selesai:
@@ -72,11 +75,14 @@ func _init() -> void:
 			for i in np:
 				if m.punya_paket(i, g2): paket += 1
 		gaya[m.s.pemain[m.s.peringkat[0]].gaya] += 1
+		var kj: String = m.kerja(m.s.peringkat[0])
+		menang[kj] = menang.get(kj, 0) + 1
 		for q in m.s.pemain: gaya_n[q.gaya] += 1
 	giliran.sort()
 	pertama.sort()
 	print("%s %dp: tamat %d/%d, giliran median %d (p10 %d, p90 %d), bangkrut pertama median %s, bangkrut ke pemain/bank %s, paket/akhir %.1f" % [tingkat, np, tamat, n, giliran[n / 2], giliran[n / 10], giliran[n * 9 / 10], str(pertama[pertama.size() / 2]) if pertama.size() else "-", bangkrut_ke, float(paket) / n])
 	print("  menang per gaya: ", [0, 1, 2].map(func(i): return "%d%%" % (100.0 * gaya[i] / maxi(gaya_n[i], 1) )))
+	print("  menang per profesi: ", menang)
 	var tot := 0.0
 	for x in giliran: tot += x
 	var ks := arus.keys()

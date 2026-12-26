@@ -1,6 +1,6 @@
 # Papan Paman Haji
 
-Game papan keluarga dengan satir sosial Indonesia, untuk 2 sampai 6 pemain di satu HP Android. Edisi: Jakarta, Bandung, Banjar Raya, Solo, serta mode pulau: Sumatera, Jawa, Kalimantan, Sulawesi, Bali–Nusa Tenggara, dan Maluku–Papua.
+Game papan keluarga dengan satir sosial Indonesia, untuk 2 sampai 6 pemain di satu HP Android. Edisi: Jakarta, Bandung, Banjar Raya, Solo, serta mode pulau: Sumatera, Jawa, Kalimantan, Sulawesi, Bali–Nusa Tenggara, dan Maluku–Papua. Papan Nusantara punya dua profesi: PNS dan wiraswasta.
 
 Unduh APK di halaman **Releases**.
 

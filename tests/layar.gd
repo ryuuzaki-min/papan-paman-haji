@@ -55,6 +55,20 @@ func _jalan(detik: float, np: int, nm: int) -> void:
 			g.m.s.antre.push_front({"l": "cek_ulang", "p": t.p})
 			g.dijawab.emit({"ulang": true})
 			continue
+		if g.m.dek.size() > 0 and t.j == "akhir": # papan Nusantara: potret kartu khas profesi
+			var lanjut := false
+			for c in [["pns", "proyek", "rugi", 6], ["pns", "brankas", "rugi", 1], ["wira", "jalanan", "rugi", 7]]:
+				var n := "k_%s_%s_%d" % [c[0], c[1], c[3]]
+				if sudah.has(n) or g.m.kerja(t.p) != c[0]: continue
+				var krt: Dictionary = g.m.dek[c[0]][c[1]][c[2]][c[3]]
+				g.m.s.tunda = [{"j": "kartu", "p": t.p, "t": c[1], "sisi": c[2], "id": c[3], "judul": krt.t, "isi": krt.x}]
+				g.m.s.antre.push_front({"l": "cek_ulang", "p": t.p})
+				g.dijawab.emit({"ulang": true})
+				await create_timer(1.5).timeout
+				await potret(n)
+				lanjut = true
+				break
+			if lanjut: continue
 		await potret("q_" + t.j)
 		if t.j == "lempar" and g.m.s.nomor > 60: await potret("papan_akhir")
 		if g.m.s.nomor > 14 and t.j == "akhir" and not sudah.has("i_kelola"):

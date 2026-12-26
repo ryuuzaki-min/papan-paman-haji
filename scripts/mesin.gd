@@ -10,6 +10,13 @@ const TINGKAT := {
 	"kejam": {"untung": 0.35, "jaring": false},
 }
 const JABATAN := ["Honorer", "Kontrak", "Tetap", "Staf Khusus", "Komisaris"]
+const PANGKAT := ["III/a", "III/b", "III/c", "III/d", "IV/a", "IV/b", "IV/c", "IV/d", "IV/e"]
+const USAHA := ["Lapak", "Kios", "Toko", "Punya Cabang", "Juragan"]
+const TUKIN := 5000000.0 / 7785700.0 # bagian tunjangan dalam gaji PNS
+const KGB := 0.03 # kenaikan gaji berkala PNS, tiap dua putaran
+const KGB_BATAS := 1.3 # kenaikan berkala berhenti di sini (kali gaji awal), kenaikan pangkat tetap bisa
+## Omzet wiraswasta tiap lewat Start: [dadu paling besar, persen omzet dasar, sebutan]
+const OMZET := [[2, 0, "libur total"], [4, 50, "sepi"], [6, 75, "agak sepi"], [7, 100, "biasa"], [9, 125, "ramai"], [11, 160, "laris"], [12, 250, "laris manis"]]
 const BUNGA := {"bank": 0.10, "kpr": 0.10, "haji": 0.20, "online": 0.30}
 const CICIL := {"bank": 0.20, "kpr": 0.20, "haji": 0.20, "online": 0.25}
 const NAMA_UTANG := {"bank": "Pinjaman Bank", "kpr": "KPR", "haji": "Pinjaman Paman Haji", "online": "Pinjaman Online"}
@@ -42,6 +49,7 @@ var s: Dictionary = {}
 var ev: Array = []
 var peta: Dictionary
 var kartu: Dictionary
+var dek: Dictionary = {} # kartu per profesi, hanya papan Nusantara
 var iklan: Dictionary
 var rng := RandomNumberGenerator.new()
 
@@ -71,6 +79,10 @@ func liburan_kali() -> int:
 func _muat_data(nama_peta: String) -> void:
 	peta = baca_json("res://data/peta/%s.json" % nama_peta)
 	kartu = baca_json("res://data/kartu/%s.json" % nama_peta)
+	dek = {}
+	if kartu.has("pns"):
+		dek = kartu
+		kartu = dek.pns
 	iklan = baca_json("res://data/pinjaman.json")
 	for p in peta.petak:
 		if p.has("harga"):
@@ -83,6 +95,10 @@ func mulai(k: Dictionary) -> void:
 	else:
 		rng.randomize()
 	var modal: int = int(k.modal) if int(k.get("modal", 0)) > 0 else int(peta.umr)
+	var modal_wira := modal
+	if not dek.is_empty():
+		modal = int(peta.umr)
+		modal_wira = int(k.get("modal_wira", 10000000))
 	var n: int = peta.petak.size()
 	s = {
 		"versi": 2, "peta": k.get("peta", "jakarta"), "tingkat": k.get("tingkat", "normal"),
@@ -99,7 +115,8 @@ func mulai(k: Dictionary) -> void:
 		s.pemain.append({
 			"nama": d.nama, "bot": d.get("bot", false), "pion": d.get("pion", s.pemain.size()),
 			"gaya": d.get("gaya", rng.randi_range(0, 2)),
-			"uang": modal, "gaji": modal, "jabatan": 0, "pos": 0, "penjara": 0,
+			"kerja": "umum" if dek.is_empty() else d.get("kerja", "pns"), "putaran": 0, "teguran": 0, "potong": 0, "potong_n": 0,
+			"uang": modal_wira if d.get("kerja", "") == "wira" and not dek.is_empty() else modal, "gaji": modal, "jabatan": 0, "pos": 0, "penjara": 0,
 			"phk": false, "phk_coba": 0, "utang": {}, "cicil": [], "bebas": [], "bangkrut": false, "urut_keluar": 0,
 		})
 	s.giliran = rng.randi_range(0, s.pemain.size() - 1)
@@ -117,6 +134,22 @@ func muat(d: Dictionary) -> void:
 	rng.seed = s.benih
 	rng.state = s.rng
 	ev.clear()
+
+func kerja(p: int) -> String:
+	return s.pemain[p].get("kerja", "umum")
+
+## Tumpukan kartu sesuai profesi pemain.
+func kartu_untuk(p: int) -> Dictionary:
+	return dek.get(kerja(p), kartu)
+
+func daftar_jabatan(p: int) -> Array:
+	return {"pns": PANGKAT, "wira": USAHA}.get(kerja(p), JABATAN)
+
+func nama_jabatan(p: int) -> String:
+	return ("PNS " if kerja(p) == "pns" else "") + daftar_jabatan(p)[s.pemain[p].jabatan]
+
+func sebut_gaji(p: int) -> String:
+	return "omzet" if kerja(p) == "wira" else "gaji"
 
 # ------------------------------------------------------------------ pertanyaan
 
@@ -403,8 +436,35 @@ func _l_gaji(l: Dictionary) -> void:
 		tanya({"j": "phk", "p": l.p, "kali": l.kali})
 		return
 	var n: int = q.gaji * l.kali
+	var dobel := " (dobel karena mutasi)" if l.kali > 1 else ""
+	match kerja(l.p):
+		"pns":
+			q.putaran += 1
+			if q.putaran % 2 == 0 and q.gaji < s.gaji_awal * KGB_BATAS:
+				q.gaji = mini(bulat(q.gaji * (1.0 + KGB)), bulat(s.gaji_awal * KGB_BATAS))
+				catat("berkala", {"p": l.p, "teks": "Kenaikan gaji berkala! Gaji %s naik 3%% menjadi %s." % [nama(l.p), rp(q.gaji)]})
+			n = q.gaji * l.kali
+			if q.potong_n > 0:
+				var x := bulat(q.gaji * TUKIN * q.potong / 100.0) * int(l.kali)
+				n -= x
+				q.potong_n -= 1
+				dobel += ". Tunjangan dipotong %d%%, sisa %d putaran" % [q.potong, q.potong_n]
+				if q.potong_n == 0:
+					q.potong = 0
+		"wira":
+			var d := [rng.randi_range(1, 6), rng.randi_range(1, 6)]
+			var o: Array = OMZET[-1]
+			for x in OMZET:
+				if d[0] + d[1] <= x[0]:
+					o = x
+					break
+			n = bulat(q.gaji * o[1] / 100.0) * int(l.kali)
+			catat("dadu", {"p": l.p, "d": d, "omzet": true})
+			tambah(l.p, n)
+			catat("gaji", {"p": l.p, "n": n, "teks": "Usaha %s %s: omzet %d%%, dapat %s%s." % [nama(l.p), o[2], o[1], rp(n), " (dobel karena pindah)" if l.kali > 1 else ""]})
+			return
 	tambah(l.p, n)
-	catat("gaji", {"p": l.p, "n": n, "teks": "%s gajian %s%s." % [nama(l.p), rp(n), " (dobel karena mutasi)" if l.kali > 1 else ""]})
+	catat("gaji", {"p": l.p, "n": n, "teks": "%s gajian %s%s." % [nama(l.p), rp(n), dobel]})
 
 func _kerja_lagi(p: int, kali: int) -> void:
 	var q: Dictionary = s.pemain[p]
@@ -412,7 +472,7 @@ func _kerja_lagi(p: int, kali: int) -> void:
 	q.phk_coba = 0
 	q.gaji = s.gaji_awal
 	q.jabatan = 0
-	catat("kerja", {"p": p, "teks": "%s dapat kerja lagi, mulai dari %s." % [nama(p), JABATAN[0]]})
+	catat("kerja", {"p": p, "teks": ("%s buka usaha lagi, mulai dari %s." if kerja(p) == "wira" else "%s dapat kerja lagi, mulai dari %s.") % [nama(p), daftar_jabatan(p)[0]]})
 	sisip([{"l": "gaji", "p": p, "kali": kali}])
 
 func _l_pajak_properti(l: Dictionary) -> void:
@@ -597,8 +657,11 @@ func _l_roda(l: Dictionary) -> void:
 func _l_kartu(l: Dictionary) -> void:
 	var sisi := "untung" if rng.randf() < TINGKAT[s.tingkat].untung else "rugi"
 	var kunci: String = l.t + "_" + sisi
+	var krt := kartu_untuk(l.p)
+	if not dek.is_empty():
+		kunci = kerja(l.p) + "_" + kunci
 	if not s.tumpukan.has(kunci) or s.tumpukan[kunci].is_empty():
-		var a := range(kartu[l.t][sisi].size())
+		var a := range(krt[l.t][sisi].size())
 		for i in range(a.size() - 1, 0, -1):
 			var j := rng.randi_range(0, i)
 			var x = a[i]
@@ -606,7 +669,7 @@ func _l_kartu(l: Dictionary) -> void:
 			a[j] = x
 		s.tumpukan[kunci] = a
 	var idx: int = s.tumpukan[kunci].pop_back()
-	var c: Dictionary = kartu[l.t][sisi][idx]
+	var c: Dictionary = krt[l.t][sisi][idx]
 	if c.e[0][0] == "bebas" and _bebas_dipegang(l.t):
 		sisip([l]) # kartunya sedang dipegang pemain, ambil yang lain
 		return
@@ -657,7 +720,9 @@ func _efek(p: int, t: String, c: Dictionary) -> void:
 			"phk":
 				s.pemain[p].phk = true
 				s.pemain[p].phk_coba = 0
-				catat("phk", {"p": p, "teks": "%s kena PHK. Gaji berhenti." % nama(p)})
+				catat("phk", {"p": p, "teks": ("Usaha %s tutup sementara. Omzet berhenti." if kerja(p) == "wira" else "%s kena PHK. Gaji berhenti.") % nama(p)})
+			"disiplin":
+				_disiplin(p, e[1])
 			"mutasi":
 				var calon := []
 				for i in peta.petak.size():
@@ -665,7 +730,7 @@ func _efek(p: int, t: String, c: Dictionary) -> void:
 						calon.append(i)
 				var tuju: int = calon[rng.randi_range(0, calon.size() - 1)]
 				var n: int = posmod(tuju - s.pemain[p].pos, peta.petak.size())
-				catat("mutasi", {"p": p, "i": tuju, "teks": "%s dimutasi ke %s." % [nama(p), peta.petak[tuju].nama]})
+				catat("mutasi", {"p": p, "i": tuju, "teks": ("%s pindah lokasi ke %s." if kerja(p) == "wira" else "%s dimutasi ke %s.") % [nama(p), peta.petak[tuju].nama]})
 				o.append({"l": "jalan", "p": p, "n": n, "kali": 2})
 				o.append({"l": "mendarat", "p": p})
 			"gusur":
@@ -692,6 +757,21 @@ func _efek(p: int, t: String, c: Dictionary) -> void:
 				_dapat(p, _persen(e[1]), c.t)
 	sisip(o)
 
+## Hukuman disiplin PNS, meniru tingkatan PP 94/2021. Teguran ketiga naik jadi hukuman sedang.
+func _disiplin(p: int, tingkat: String) -> void:
+	var q: Dictionary = s.pemain[p]
+	if tingkat == "ringan":
+		q.teguran += 1
+		if q.teguran < 3:
+			catat("disiplin", {"p": p, "teks": "%s dapat teguran %s (%d dari 3)." % [nama(p), ["lisan", "tertulis"][q.teguran - 1], q.teguran]})
+			return
+		q.teguran = 0
+	var berat := tingkat == "berat"
+	var n := 2 if berat else rng.randi_range(1, 3)
+	q.potong = maxi(q.potong, 100 if berat else 25)
+	q.potong_n = maxi(q.potong_n, n)
+	catat("disiplin", {"p": p, "teks": ("%s dibebaskan dari jabatan. Tanpa tunjangan %d putaran." if berat else "%s kena hukuman disiplin sedang. Tunjangan dipotong 25%% selama %d putaran.") % [nama(p), q.potong_n]})
+
 func _naik(p: int) -> void:
 	var q: Dictionary = s.pemain[p]
 	if q.phk:
@@ -700,9 +780,9 @@ func _naik(p: int) -> void:
 		q.gaji = s.gaji_awal
 		q.jabatan = 0
 	var x := rng.randi_range(5, 30)
-	q.gaji = mini(bulat(q.gaji * (1.0 + x / 100.0)), s.gaji_awal * 3)
-	q.jabatan = mini(q.jabatan + 1, JABATAN.size() - 1)
-	catat("naik", {"p": p, "x": x, "teks": "%s jadi %s. Gaji naik %d%% menjadi %s." % [nama(p), JABATAN[q.jabatan], x, rp(q.gaji)]})
+	q.gaji = mini(bulat(q.gaji * (1.0 + x / 100.0)), s.gaji_awal * (2 if kerja(p) == "pns" else 3))
+	q.jabatan = mini(q.jabatan + 1, daftar_jabatan(p).size() - 1)
+	catat("naik", {"p": p, "x": x, "teks": "%s jadi %s. %s naik %d%% menjadi %s." % [nama(p), nama_jabatan(p), "Omzet dasar" if kerja(p) == "wira" else "Gaji", x, rp(q.gaji)]})
 
 # ------------------------------------------------------------------ jawaban
 
@@ -797,7 +877,7 @@ func _j_phk(t: Dictionary, a: Dictionary) -> String:
 				return "Uangmu belum cukup"
 			tutup()
 			_kerja_lagi(t.p, t.kali)
-			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya melamar kerja"}])
+			sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya buka usaha lagi" if kerja(t.p) == "wira" else "Biaya melamar kerja"}])
 		"kartu":
 			if q.bebas.is_empty():
 				return "Tidak punya kartunya"
@@ -814,9 +894,9 @@ func _j_phk(t: Dictionary, a: Dictionary) -> String:
 				q.phk_coba += 1
 				if q.phk_coba >= 3:
 					_kerja_lagi(t.p, t.kali)
-					sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya melamar kerja"}])
+					sisip([{"l": "bayar", "p": t.p, "ke": -1, "n": denda(), "alasan": "Biaya buka usaha lagi" if kerja(t.p) == "wira" else "Biaya melamar kerja"}])
 				else:
-					catat("gagal", {"p": t.p, "teks": "%s belum dapat kerja. Kami kabari lagi, katanya." % nama(t.p)})
+					catat("gagal", {"p": t.p, "teks": ("%s belum bisa buka usaha. Berkasnya kurang satu." if kerja(t.p) == "wira" else "%s belum dapat kerja. Kami kabari lagi, katanya.") % nama(t.p)})
 	return ""
 
 func _j_akhir(_t: Dictionary, _a: Dictionary) -> String:
@@ -889,7 +969,7 @@ func _j_lelang(t: Dictionary, a: Dictionary) -> String:
 
 func _j_kartu(t: Dictionary, _a: Dictionary) -> String:
 	tutup()
-	_efek(t.p, t.t, kartu[t.t][t.sisi][t.id])
+	_efek(t.p, t.t, kartu_untuk(t.p)[t.t][t.sisi][t.id])
 	return ""
 
 func _j_kpr(t: Dictionary, a: Dictionary) -> String:

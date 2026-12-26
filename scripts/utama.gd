@@ -4,7 +4,7 @@ extends Control
 const BERKAS_SETELAN := "user://setelan.cfg"
 const BOT := ["Mpok Minah", "Bang Jali", "Ucok", "Mbak Sri", "Koh Hendra", "Teh Neneng"]
 var setelan := {"musik": true, "efek": true, "cepat": false}
-var pilihan := {"jumlah": 4, "manusia": 1, "modal": 0, "tingkat": "normal", "menit": 60, "nama": ["", "", "", "", "", ""]}
+var pilihan := {"jumlah": 4, "manusia": 1, "modal": 0, "tingkat": "normal", "menit": 60, "nama": ["", "", "", "", "", ""], "mode": "campur", "modal_wira": 10000000, "kerja": ["pns", "wira", "pns", "wira", "pns", "wira"]}
 var _layar: Control
 var _main: Permainan
 
@@ -77,7 +77,7 @@ func menu() -> void:
 	Suara.lagu("musik_menu")
 	var k := _ganti("Menu")
 	_judul(k, "PAPAN\nPAMAN HAJI", 176, Gaya.EMAS)
-	k.add_child(Gaya.label("4 papan kota · 6 papan pulau", 46, Gaya.KRIM, Gaya.judul(), true))
+	k.add_child(Gaya.label("4 kota · 6 pulau · Nusantara", 46, Gaya.KRIM, Gaya.judul(), true))
 	var f := Gaya.foto("paman_senyum", Vector2(0, 500))
 	f.size_flags_vertical = SIZE_EXPAND_FILL
 	k.add_child(f)
@@ -150,10 +150,18 @@ func persiapan() -> void:
 	isi.size_flags_horizontal = SIZE_EXPAND_FILL
 	isi.add_theme_constant_override("separation", 26)
 	g.add_child(isi)
-	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar", "solo", "sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua"]: pilihan["peta"] = "jakarta"
+	if not pilihan.get("peta", "") in ["jakarta", "bandung", "banjar", "solo", "sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua", "nusantara"]: pilihan["peta"] = "jakarta"
 	var umr: float = Mesin.baca_json("res://data/peta/%s.json" % pilihan.peta).umr
 	_pilih(isi, "Papan kota", [["Jakarta", "jakarta"], ["Bandung", "bandung"], ["Banjar Raya", "banjar"], ["Solo", "solo"]], "peta")
 	_pilih(isi, "Papan pulau", [["Sumatera", "sumatera"], ["Jawa", "jawa"], ["Kalimantan", "kalimantan"], ["Sulawesi", "sulawesi"], ["Bali–Nusra", "balinusra"], ["Maluku–Papua", "malukupapua"]], "peta", 3)
+	_pilih(isi, "Papan Indonesia", [["Nusantara: PNS vs Wiraswasta", "nusantara"]], "peta")
+	var nusa: bool = pilihan.peta == "nusantara"
+	if nusa:
+		_pilih(isi, "Profesi pemain", [["PNS", "pns"], ["Wiraswasta", "wira"], ["Campur", "campur"]], "mode")
+		if pilihan.mode != "wira":
+			isi.add_child(Gaya.label("PNS: gaji awal Rp7.785.700 (gaji pokok III/a + tunjangan 5 juta), naik tiap dua putaran.", 28, Color("6b5a48"), Gaya.tebal()))
+		if pilihan.mode != "pns":
+			_pilih(isi, "Modal wiraswasta (omzet ikut dadu)", [["Rp10 juta", 10000000], ["Rp20 juta", 20000000], ["Rp30 juta", 30000000]], "modal_wira")
 	_pilih(isi, "Jumlah pemain", range(2, 7).map(func(x): return [str(x), x]), "jumlah")
 	_pilih(isi, "Pemain manusia (sisanya bot)", range(1, pilihan.jumlah + 1).map(func(x): return [str(x), x]), "manusia")
 	for i in pilihan.manusia:
@@ -171,8 +179,17 @@ func persiapan() -> void:
 		e.text_changed.connect(func(t: String):
 			pilihan.nama[i] = t
 			_simpan())
-		isi.add_child(Gaya.deret([Gaya.foto("pion_%d" % i, Vector2(80, 80)), e]))
-	_pilih(isi, "Modal awal dan gaji", [["UMR " + Gaya.jt(int(umr)), 0], ["Rp10 juta", 10000000]], "modal")
+		var brs := [Gaya.foto("pion_%d" % i, Vector2(80, 80)), e]
+		if nusa and pilihan.mode == "campur":
+			var kj := Gaya.tombol("PNS" if pilihan.kerja[i] == "pns" else "Wiraswasta", Gaya.HIJAU2 if pilihan.kerja[i] == "pns" else Gaya.EMAS, 32, 84)
+			kj.pressed.connect(func():
+				pilihan.kerja[i] = "wira" if pilihan.kerja[i] == "pns" else "pns"
+				persiapan())
+			brs.append(kj)
+		isi.add_child(Gaya.deret(brs))
+	if not nusa:
+		var pulau: bool = pilihan.peta in ["sumatera", "jawa", "kalimantan", "sulawesi", "balinusra", "malukupapua"]
+		_pilih(isi, "Modal awal dan gaji", [[("Rata-rata UMP " if pulau else "UMR ") + Gaya.jt(int(umr)), 0], ["Rp10 juta", 10000000]], "modal")
 	_pilih(isi, "Kesulitan kartu", [["Santai", "santai"], ["Normal", "normal"], ["Kejam", "kejam"]], "tingkat")
 	_pilih(isi, "Waktu bermain", [["30 mnt", 30], ["60 mnt", 60], ["90 mnt", 90], ["Gabut (bebas)", 0]], "menit")
 	var a := Gaya.tombol("Kembali", Gaya.KRIM, 42, 120)
@@ -186,12 +203,19 @@ func mulai_baru() -> void:
 	var pm := []
 	var bot := BOT.duplicate()
 	bot.shuffle()
+	var bagi := {"pns": 0, "wira": 0}
 	for i in pilihan.jumlah:
 		var manusia: bool = i < pilihan.manusia
 		var n: String = pilihan.nama[i].strip_edges() if manusia else bot[i]
 		pm.append({"nama": n if n != "" else "Pemain %d" % (i + 1), "bot": not manusia, "pion": i})
+		if pilihan.peta == "nusantara":
+			var kj: String = pilihan.mode
+			if kj == "campur": # bot mengisi profesi yang masih kurang
+				kj = pilihan.kerja[i] if manusia else ("pns" if bagi.pns <= bagi.wira else "wira")
+			bagi[kj] += 1
+			pm[-1]["kerja"] = kj
 	var m := Mesin.new()
-	m.mulai({"peta": pilihan.peta, "pemain": pm, "modal": pilihan.modal, "tingkat": pilihan.tingkat, "menit": pilihan.menit})
+	m.mulai({"peta": pilihan.peta, "pemain": pm, "modal": pilihan.modal, "tingkat": pilihan.tingkat, "menit": pilihan.menit, "modal_wira": pilihan.modal_wira})
 	_mainkan(m)
 
 func _mainkan(m: Mesin) -> void:

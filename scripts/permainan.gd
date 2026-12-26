@@ -211,7 +211,7 @@ func segarkan() -> void:
 			u.status.text = "Jadi penonton"
 		else:
 			var utang := m.total_utang(p)
-			u.status.text = "Dipenjara" if q.penjara > 0 else ("Kena PHK" if q.phk else ("Utang " + Gaya.jt(utang) if utang > 0 else "Gaji " + Gaya.jt(q.gaji)))
+			u.status.text = "Dipenjara" if q.penjara > 0 else (("Usaha tutup" if m.kerja(p) == "wira" else "Kena PHK") if q.phk else ("Utang " + Gaya.jt(utang) if utang > 0 else {"pns": "PNS ", "wira": "Omzet "}.get(m.kerja(p), "Gaji ") + Gaya.jt(q.gaji)))
 			u.status.add_theme_color_override("font_color", Gaya.MERAH if utang > 0 or q.phk or q.penjara > 0 else Color("6b5a48"))
 	_brankas.text = Gaya.jt(m.s.brankas)
 	var g: Dictionary = m.s.pemain[m.s.giliran]
@@ -335,7 +335,7 @@ func _mainkan(e: Dictionary) -> void:
 			await tunggu(0.35)
 		"dadu":
 			await dadu.lempar(e.d, laju)
-			if e.d[0] == e.d[1]: bicara("Dadu kembar! %s" % ("Diterima kerja!" if e.has("lamar") else "Mantap."), "kaget")
+			if e.d[0] == e.d[1] and not e.has("omzet"): bicara("Dadu kembar! %s" % (("Buka lagi!" if m.kerja(e.p) == "wira" else "Diterima kerja!") if e.has("lamar") else "Mantap."), "kaget")
 			await tunggu(0.25)
 		"jalan":
 			await papan.jalan(e.p, e.dari, e.n, laju if e.n <= 12 else laju * 0.45)
@@ -373,13 +373,13 @@ func _mainkan(e: Dictionary) -> void:
 			bicara(e.teks)
 			Suara.main("bangun")
 			await tunggu(0.6)
-		"penjara", "sita", "phk", "telat", "galbay", "ngebut":
+		"penjara", "sita", "phk", "telat", "galbay", "ngebut", "disiplin":
 			segarkan()
 			if e.e == "penjara": papan.rapikan(laju)
 			bicara(e.teks, "sedih" if e.e == "phk" else "kaget")
 			Suara.main("penjara" if e.e == "penjara" else "sial")
 			await tunggu(1.3)
-		"naik":
+		"naik", "berkala":
 			segarkan()
 			bicara(e.teks, "kaget")
 			Suara.main("jingle_naik", -9.0)
@@ -576,9 +576,9 @@ func _minta(t: Dictionary) -> Dictionary:
 			isi.add_child(_tombol("Lempar dadu", {"a": "ok"}, w, 44))
 		"penjara", "phk":
 			var phk: bool = t.j == "phk"
-			var isi := _lembar("Melamar Kerja" if phk else "Di Balik Jeruji", Color("8d9aa5"), "sedih" if phk else "licik")
+			var isi := _lembar(("Buka Usaha Lagi" if m.kerja(t.p) == "wira" else "Melamar Kerja") if phk else "Di Balik Jeruji", Color("8d9aa5"), "sedih" if phk else "licik")
 			var ke: int = q.phk_coba + 1 if phk else q.penjara
-			isi.add_child(Gaya.label(("%s masih kena PHK, jadi belum gajian. Dapat kerja dulu, ya!" if phk else "%s di penjara, tapi sewa tetap masuk.") % q.nama, 38, Gaya.TINTA, Gaya.isi(), true))
+			isi.add_child(Gaya.label((("Usaha %s masih tutup, jadi tidak ada omzet. Urus dulu berkasnya, ya!" if m.kerja(t.p) == "wira" else "%s masih kena PHK, jadi belum gajian. Dapat kerja dulu, ya!") if phk else "%s di penjara, tapi sewa tetap masuk.") % q.nama, 38, Gaya.TINTA, Gaya.isi(), true))
 			isi.add_child(Gaya.label("Kesempatan %d dari 3. Kalau yang ketiga gagal, wajib bayar." % ke, 32, Color("8a4b1f"), Gaya.tebal(), true))
 			isi.add_child(_tombol("Coba dadu kembar", {"a": "lempar"}, w, 42))
 			var b := _tombol("Bayar " + Mesin.rp(m.denda()), {"a": "bayar"}, Gaya.EMAS)
@@ -725,7 +725,7 @@ func _lembar_kartu(t: Dictionary, manusia: bool) -> void:
 	isi.add_child(g)
 	isi.add_child(Gaya.label(t.judul, 60, Color("1f7a45") if untung else Gaya.MERAH, Gaya.judul(), true))
 	isi.add_child(Gaya.label(t.isi, 40, Gaya.TINTA, Gaya.isi(), true))
-	isi.add_child(Gaya.label(_ringkas_efek(m.kartu[t.t][t.sisi][t.id].e), 40, Color("1f7a45") if untung else Gaya.MERAH, Gaya.tebal(), true))
+	isi.add_child(Gaya.label("\n".join(m.kartu_untuk(t.p)[t.t][t.sisi][t.id].e.map(func(x): return _ringkas_efek(x, m.kerja(t.p)))), 40, Color("1f7a45") if untung else Gaya.MERAH, Gaya.tebal(), true))
 	Suara.main("kartu")
 	Suara.main("untung" if untung else "sial", -9.0)
 	if manusia: isi.add_child(_tombol("Oke, %s terima" % m.nama(t.p), {"a": "ok"}, Gaya.EMAS, 42))
@@ -735,8 +735,7 @@ func _lembar_kartu(t: Dictionary, manusia: bool) -> void:
 	pn.scale.x = 0.05
 	create_tween().tween_property(pn, "scale:x", 1.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _ringkas_efek(e: Array) -> String:
-	var x: Array = e[0]
+func _ringkas_efek(x: Array, kerja := "umum") -> String:
 	match x[0]:
 		"uang": return ("Dapat " if x[1] > 0 else "Bayar ") + Mesin.rp(m._persen(absf(x[1])))
 		"terima_semua": return "Terima %s dari tiap pemain" % Mesin.rp(m._persen(x[1]))
@@ -744,8 +743,9 @@ func _ringkas_efek(e: Array) -> String:
 		"per_bangunan": return "Bayar %s per bangunan" % Mesin.rp(m._persen(-x[1]))
 		"penjara": return "Masuk penjara"
 		"bebas": return "Simpan kartu ini"
-		"naik": return "Gaji naik 5% sampai 30%"
-		"phk": return "Tidak gajian sampai kerja lagi"
+		"naik": return "Omzet dasar naik 5% sampai 30%" if kerja == "wira" else "Gaji naik 5% sampai 30%"
+		"phk": return "Tidak ada omzet sampai buka lagi" if kerja == "wira" else "Tidak gajian sampai kerja lagi"
+		"disiplin": return {"ringan": "Hukuman ringan: teguran. Tiga kali jadi hukuman sedang", "sedang": "Hukuman sedang: tunjangan dipotong 25% selama 1 sampai 3 putaran", "berat": "Hukuman berat: tanpa tunjangan 2 putaran"}[x[1]]
 		"mutasi": return "Pindah wilayah"
 		"gusur": return "Kehilangan satu rumah"
 		"audit": return "Yang terkaya bayar %d%% uang tunainya" % x[1]
@@ -910,7 +910,9 @@ func _isi_pemain(p: int, kelola: bool) -> void:
 	var q: Dictionary = m.s.pemain[p]
 	var isi := _lembar(("Kelola aset " if kelola else "") + q.nama, Gaya.WARNA[q.pion], "", true)
 	isi.add_child(Gaya.baris("Uang tunai", Mesin.rp(q.uang), 36))
-	isi.add_child(Gaya.baris("Pekerjaan", "Kena PHK" if q.phk else "%s, gaji %s" % [Mesin.JABATAN[q.jabatan], Gaya.jt(q.gaji)], 32))
+	isi.add_child(Gaya.baris("Pekerjaan", ("Usaha tutup" if m.kerja(p) == "wira" else "Kena PHK") if q.phk else "%s, %s %s" % [m.nama_jabatan(p), m.sebut_gaji(p), Gaya.jt(q.gaji)], 32))
+	if m.kerja(p) == "pns":
+		isi.add_child(Gaya.baris("Catatan disiplin", "Tunjangan -%d%%, %d putaran" % [q.potong, q.potong_n] if q.potong_n > 0 else ("Teguran %d dari 3" % q.teguran if q.teguran > 0 else "Bersih"), 32))
 	isi.add_child(Gaya.baris("Harta bersih", Mesin.rp(m.kekayaan(p)), 32))
 	var g := _gulung(0)
 	var k: VBoxContainer = g[1]

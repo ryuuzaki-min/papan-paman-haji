@@ -18,6 +18,18 @@ P = {
 'malukupapua': ('Maluku–Papua', ["Pelabuhan Ambon", "Pelabuhan Sorong", "Bandara Pattimura", "Bandara Sentani"],
  "Buru 3585, Maluku Tengah 3585, Tual 3585, Ambon* ~3635, Morotai 3651, Halmahera Tengah 3651, Sofifi* 3651, Ternate ~3744, Raja Ampat 4043, Sorong* 4043, Kaimana 4118, Fakfak 4118, Manokwari* 4118, Paniai 4286, Nabire* 4286, Wamena* ~4509, Yapen 4661, Biak 4661, Jayapura* 4661, Asmat 4772, Merauke* 4772, Mimika ~5006"),
 }
+P['nusantara'] = ('Nusantara', ["Bandara Sentani", "Pelabuhan Tanjung Perak", "Stasiun Gambir", "Bandara Soetta"],
+ "Kupang* ~2684, Yogyakarta* 3015, Mataram* 3244, Padang* 3383, Pontianak* 3482, Ambon* ~3635, Gorontalo* 3748, Semarang* 4012, Manokwari* 4118, Banjarbaru* 4155, Pekanbaru* 4286, Manado* ~4345, Samarinda* 4353, Banda Aceh* ~4443, Palembang* 4488, Makassar* 4492, Medan* 4595, Jayapura* 4661, Denpasar* 4787, Bandung* 5075, Surabaya* 5659, Jakarta* 6137")
+# Gaji awal pulau = rata-rata UMP 2027 semua provinsi di pulau itu (Kemnaker lewat Katadata)
+UMP = {
+'sumatera': [4197134, 3410000, 3383258, 4031142, 3711516, 4210059, 3059085, 3285152, 4299000, 4229356],
+'jawa': [6136941, 3372828, 3000000, 2655454, 2725000, 2730000],
+'kalimantan': [3316862, 3949697, 4055221, 4046360, 4027901],
+'sulawesi': [4323465, 3748000, 3452372, 3502290, 4233913, 3568198],
+'balinusra': [4559287, 2921059, 2602441],
+'malukupapua': [3584844, 3650650, 4661424, 4118000, 4042500, 4285848, 4771600, 4285850],
+}
+GAJI_PNS = 2785700 + 5000000  # gaji pokok III/a masa kerja 0 (PP 5/2024) + tunjangan rata-rata
 # tangga harga (persen gaji awal): dalam satu warna selisihnya paling besar sekitar 1,2x
 T = [12, 13, 22, 25, 27, 29, 32, 35, 39, 42, 45, 47, 50, 53, 71, 75, 80, 100, 110, 118, 126, 142]
 dasar = json.load(open(A + '/data/peta/jakarta.json'))
@@ -29,7 +41,7 @@ for id_, (nama, st, teks) in P.items():
         kota.append((n.rstrip('*'), int(u.strip('~')), '*' in n))
     assert len(kota) == 22 and len({k[0] for k in kota}) == 22, id_
     assert [k[1] for k in kota] == sorted(k[1] for k in kota), id_
-    umr = b(sum(k[1] for k in kota) / 22 * 1000, 50000)
+    umr = GAJI_PNS if id_ == 'nusantara' else b(sum(UMP[id_]) / len(UMP[id_]), 1000)
     j = json.loads(json.dumps(dasar)); it = iter(zip(kota, T)); s = iter(st); grup = {}
     for q in j['petak']:
         if q['j'] == 'tanah':
@@ -41,6 +53,8 @@ for id_, (nama, st, teks) in P.items():
     ss = b(umr * .08, 10000)
     j.update(id=id_, nama=nama, umr=umr, stasiun_sewa=[ss, ss * 2, ss * 4, ss * 8],
              utilitas_kali=[b(umr * .008, 1000), b(umr * .02, 1000)], denda=ss, liburan=b(umr * .016, 5000))
+    if id_ == 'nusantara':  # gaji PNS tak pernah berhenti, sewa dinaikkan supaya permainan tetap tamat
+        for g in j['grup'].values(): g['sewa'] = round(g['sewa'] * 1.25, 4)
     kep = json.dumps({k: v for k, v in j.items() if k != 'petak'}, ensure_ascii=False, indent=1)[:-2]
     open(A + '/data/peta/%s.json' % id_, 'w').write(kep + ',\n "petak":[\n' + ',\n'.join('  ' + json.dumps(q, ensure_ascii=False, separators=(',', ':')) for q in j['petak']) + '\n ]\n}\n')
     print(id_, umr, 'ibu kota:', sum(k[2] for k in kota), 'denda', ss, 'liburan', j['liburan'])
@@ -151,7 +165,7 @@ JR3|Pesawat Ditunda|Kabut turun, pesawat kecilmu ditunda sampai besok. Bayar pen
 JR7|Hilang Sinyal|Transfer gagal terus, sinyalnya cuma ada di atas bukit. Bayar ojek naik bukit."""
 kd = json.load(open(A + '/data/kartu.json'))
 DEK = {'P': 'proyek', 'B': 'brankas', 'J': 'jalanan'}; SISI = {'U': 'untung', 'R': 'rugi'}
-for id_ in P:
+for id_ in K:
     h = json.loads(json.dumps(kd)); n = 0
     for l in K[id_].strip().split('\n'):
         kode, t, x = l.split('|'); c = h[DEK[kode[0]]][SISI[kode[1]]][int(kode[2])]
