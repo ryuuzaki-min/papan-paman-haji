@@ -1,0 +1,110 @@
+{
+ "id": "sumatera",
+ "nama": "Sumatera",
+ "umr": 3800000,
+ "grup": {
+  "cokelat": {
+   "nama": "Cokelat",
+   "warna": "8a5a3c",
+   "sewa": 0.08
+  },
+  "birumuda": {
+   "nama": "Biru Muda",
+   "warna": "6cc5e9",
+   "sewa": 0.08
+  },
+  "merahmuda": {
+   "nama": "Merah Muda",
+   "warna": "e8639b",
+   "sewa": 0.1
+  },
+  "oranye": {
+   "nama": "Oranye",
+   "warna": "f08a24",
+   "sewa": 0.1
+  },
+  "merah": {
+   "nama": "Merah",
+   "warna": "d93636",
+   "sewa": 0.12
+  },
+  "kuning": {
+   "nama": "Kuning",
+   "warna": "f3c623",
+   "sewa": 0.12
+  },
+  "hijau": {
+   "nama": "Hijau",
+   "warna": "2f9e57",
+   "sewa": 0.15
+  },
+  "birutua": {
+   "nama": "Biru Tua",
+   "warna": "2b4fa8",
+   "sewa": 0.15
+  }
+ },
+ "bangunan": 0.5,
+ "kali_sewa": [
+  1,
+  4,
+  10,
+  22,
+  30,
+  40
+ ],
+ "stasiun_sewa": [
+  300000,
+  600000,
+  1200000,
+  2400000
+ ],
+ "utilitas_kali": [
+  30000,
+  75000
+ ],
+ "denda": 300000,
+ "liburan": 60000,
+ "petak":[
+  {"j":"start","nama":"START"},
+  {"j":"tanah","nama":"Metro","g":"cokelat","harga":450000},
+  {"j":"kartu","nama":"Brankas Paman Haji","t":"brankas"},
+  {"j":"tanah","nama":"Bengkulu","g":"cokelat","harga":500000},
+  {"j":"pajak","nama":"Lapor Pajak"},
+  {"j":"stasiun","nama":"Pelabuhan Bakauheni","harga":3000000},
+  {"j":"penjara","nama":"Penjara"},
+  {"j":"tanah","nama":"Bukittinggi","g":"birumuda","harga":850000},
+  {"j":"tanah","nama":"Padang","g":"birumuda","harga":950000},
+  {"j":"kartu","nama":"Proyek Paman Haji","t":"proyek"},
+  {"j":"tanah","nama":"Pematangsiantar","g":"birumuda","harga":1000000},
+  {"j":"tanah","nama":"Tebing Tinggi","g":"merahmuda","harga":1100000},
+  {"j":"utilitas","nama":"Listrik","ikon":"listrik","harga":2000000},
+  {"j":"tanah","nama":"Tanjungbalai","g":"merahmuda","harga":1200000},
+  {"j":"tanah","nama":"Binjai","g":"merahmuda","harga":1300000},
+  {"j":"stasiun","nama":"Bandara Minangkabau","harga":3000000},
+  {"j":"tanah","nama":"Sungai Penuh","g":"oranye","harga":1500000},
+  {"j":"tanah","nama":"Bandar Lampung","g":"oranye","harga":1600000},
+  {"j":"kartu","nama":"Brankas Paman Haji","t":"brankas"},
+  {"j":"tanah","nama":"Sibolga","g":"oranye","harga":1700000},
+  {"j":"liburan","nama":"Liburan"},
+  {"j":"tanah","nama":"Jambi","g":"merah","harga":1800000},
+  {"j":"kartu","nama":"Proyek Paman Haji","t":"proyek"},
+  {"j":"tanah","nama":"Sabang","g":"merah","harga":1900000},
+  {"j":"tanah","nama":"Banda Aceh","g":"merah","harga":2000000},
+  {"j":"stasiun","nama":"Pelabuhan Belawan","harga":3000000},
+  {"j":"masuk","nama":"Masuk Penjara"},
+  {"j":"tanah","nama":"Lubuklinggau","g":"kuning","harga":2700000},
+  {"j":"tanah","nama":"Tanjungpinang","g":"kuning","harga":2800000},
+  {"j":"utilitas","nama":"Air PAM","ikon":"air","harga":2000000},
+  {"j":"tanah","nama":"Pekanbaru","g":"kuning","harga":3000000},
+  {"j":"tanah","nama":"Pangkalpinang","g":"hijau","harga":3800000},
+  {"j":"tanah","nama":"Palembang","g":"hijau","harga":4200000},
+  {"j":"kartu","nama":"Brankas Paman Haji","t":"brankas"},
+  {"j":"tanah","nama":"Medan","g":"hijau","harga":4400000},
+  {"j":"stasiun","nama":"Bandara Kualanamu","harga":3000000},
+  {"j":"kartu","nama":"Proyek Paman Haji","t":"proyek"},
+  {"j":"tanah","nama":"Dumai","g":"birutua","harga":4800000},
+  {"j":"berkah","nama":"Berkah Paman"},
+  {"j":"tanah","nama":"Batam","g":"birutua","harga":5400000}
+ ]
+}

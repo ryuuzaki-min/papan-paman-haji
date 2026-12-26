@@ -9,7 +9,7 @@ func _init() -> void:
 		var m := Mesin.new()
 		var pm := []
 		for i in r.randi_range(2, 6): pm.append({"nama": "P%d" % i})
-		m.mulai({"peta": ["jakarta", "bandung", "banjar", "solo"][int(g / 3) % 4], "pemain": pm, "modal": 0, "tingkat": ["santai", "normal", "kejam"][g % 3], "menit": [0, 30][g % 2], "benih": g})
+		m.mulai({"peta": ["jakarta", "bandung", "banjar", "solo", "sumatera"][int(g / 3) % 5], "pemain": pm, "modal": 0, "tingkat": ["santai", "normal", "kejam"][g % 3], "menit": [0, 30][g % 2], "benih": g})
 		for l in 6000:
 			if m.s.selesai: break
 			m.s.waktu += 0.5
